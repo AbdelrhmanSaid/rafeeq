@@ -1,6 +1,7 @@
 import {
   IconSmartHome,
   IconBook,
+  IconBook2,
   IconSparkles,
   IconBroadcast,
   IconCompass,
@@ -39,6 +40,12 @@ export const navigation = [
     label: 'المزيد',
     icon: IconLayoutGrid,
     menus: ['primary'],
+  },
+  {
+    name: 'hadith',
+    label: 'الأحاديث النبوية',
+    icon: IconBook2,
+    menus: ['more'],
   },
   {
     name: 'qibla',
