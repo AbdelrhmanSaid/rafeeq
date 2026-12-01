@@ -85,6 +85,11 @@ describe('searchAyat', () => {
     expect(find('العالمين الرحمن الرحيم مالك').exact).toEqual(['1:2', '1:3', '1:4'])
   })
 
+  it('leaves out the ayah before when only the alef ending it meets the alef opening the match', () => {
+    expect(find('ان الله وملائكته يصلون').exact).toEqual(['33:56'])
+    expect(find('شهيدا ان الله وملائكته').exact).toEqual(['33:55', '33:56'])
+  })
+
   it('keeps a single word inside an ayah', () => {
     expect(find('مين الرح').exact).toEqual(['1:2', '1:3'])
     expect(find('مينالرح').exact).toEqual([])
@@ -119,6 +124,9 @@ describe('excerpt', () => {
     expect(marked(94, 5, 'يسرا إن مع')).toEqual(['يسرا'])
     expect(marked(94, 6, 'يسرا إن مع')).toEqual(['إن مع'])
     expect(marked(1, 3, 'العالمين الرحمن الرحيم مالك')).toEqual(['ٱلرحمن ٱلرحيم'])
+    expect(marked(33, 55, 'شهيدا ان الله')).toEqual(['شهيدا'])
+    expect(marked(33, 55, 'ان الله')).not.toContain('شهيدا')
+    expect(marked(33, 56, 'ان الله وملائكته')).toEqual(['إن ٱلله وملئكته'])
   })
 
   it('shows a short ayah whole', () => {
