@@ -18,12 +18,16 @@ export async function buildIndex(verses, pause = () => new Promise((resolve) => 
   let last = ''
   let length = 0
   const ends = new Uint32Array(verses.length)
+  // Where each ayah's first letter is: one back when its opening alef was read into the alef ending the ayah before.
+  const starts = new Uint32Array(verses.length)
   const close = []
   const folded = new Map()
   const fold = (word) => folded.get(word) ?? folded.set(word, wordKey(word)).get(word)
   for (const [position, verse] of verses.entries()) {
     if (position && position % 400 === 0) await pause()
     const keys = verse.split(' ').map(fold)
+    const opening = keys.find(Boolean) ?? ''
+    starts[position] = length - (last === 'ا' && opening.startsWith('ا') ? 1 : 0)
     for (const key of keys) {
       const piece = append(last, key).slice(last.length)
       if (!piece) continue
@@ -34,7 +38,7 @@ export async function buildIndex(verses, pause = () => new Promise((resolve) => 
     ends[position] = length
     close.push(` ${skeletons(keys).join(' ')} `)
   }
-  return { verses, text: pieces.join(''), ends, close }
+  return { verses, text: pieces.join(''), ends, starts, close }
 }
 
 export function parseQuery(text) {
@@ -74,8 +78,10 @@ function* occurrences(index, query, from = 0, to = index.text.length) {
     at !== -1 && at < to;
     at = index.text.indexOf(query.exact, at + 1)
   ) {
-    const first = ayahAt(index, at)
     const last = ayahAt(index, at + length - 1)
+    let first = ayahAt(index, at)
+    // A match that only shares that alef with the ayah before begins in the next one.
+    if (first < last && at >= index.starts[first + 1]) first++
     if (first === last || query.isPhrase) yield [at, at + length, first, last]
   }
 }
@@ -119,12 +125,13 @@ function matchedWords(index, position, keys, query, isClose) {
   const start = startOf(index, position)
   let read = index.text.slice(Math.max(0, start - 1), start)
   const ends = keys.map((key) => (read = append(read, key)).length + start - (start ? 1 : 0))
-  for (const [from, to] of occurrences(
+  for (const [from, to, first] of occurrences(
     index,
     query,
     Math.max(0, start - query.exact.length + 1),
     index.ends[position],
   )) {
+    if (first > position) continue
     ends.forEach((end, word) => {
       const wordStart = ends[word - 1] ?? start
       if (wordStart < to && end > from) hits[word] = true
