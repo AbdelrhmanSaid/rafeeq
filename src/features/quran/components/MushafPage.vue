@@ -19,6 +19,8 @@ const props = defineProps({
   page: { type: Number, required: true },
   selectedKey: { type: String, default: null },
   playingKey: { type: String, default: null },
+  // An ayah to bring into view when the page scrolls (landscape, desktop) and it sits outside what shows.
+  revealKey: { type: String, default: null },
   bookmarks: { type: Map, default: () => new Map() },
 })
 
@@ -66,6 +68,17 @@ watch(data, async () => {
   }
 })
 watch(online, (isOnline) => isOnline && failed.value && load())
+
+// The page scrolls in landscape and on desktop; the ayah's scroll-margin keeps it clear of the bars over the page.
+// End first, then start: the whole ayah shows when it fits, and its start when it doesn't.
+watch(
+  [() => props.revealKey, data],
+  ([key]) => {
+    const parts = key ? [...(linesBox.value?.querySelectorAll(`[data-key="${key}"]`) ?? [])] : []
+    for (const part of [parts.at(-1), parts[0]]) part?.scrollIntoView({ block: 'nearest' })
+  },
+  { flush: 'post' },
+)
 
 const headerSurah = computed(() => {
   const first = data.value && Object.keys(data.value.verses)[0]
@@ -389,6 +402,43 @@ onBeforeUnmount(() => {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+}
+
+/* Fitting a short screen's height would leave the text tiny, so the page scrolls there instead. */
+@media (orientation: landscape), (min-width: 992px) {
+  .mushaf-page {
+    height: auto;
+    min-height: 100%;
+  }
+
+  .ayah {
+    scroll-margin-block: 0.75rem calc(env(safe-area-inset-bottom, 0px) + 0.5rem + var(--player-room));
+  }
+}
+
+/* A phone on its side: the page takes the width, clear of the app bar, tab bar and player. */
+@media (orientation: landscape) and (max-width: 991.98px) {
+  .mushaf-page {
+    padding-top: calc(env(safe-area-inset-top, 0px) + var(--appbar-height) + 0.5rem);
+    --player-room: calc(var(--navbar-height) + 4rem);
+  }
+
+  .mushaf-sheet {
+    --pitch: 2.1em;
+    font-size: calc((100cqw - 24px) / 17.2);
+  }
+
+  .ayah {
+    scroll-margin-top: calc(env(safe-area-inset-top, 0px) + var(--appbar-height) + 0.5rem);
+  }
+}
+
+/* Desktop: the page is as wide as the app's page container (40rem less its 0.75rem gutters) and scrolls. */
+@media (min-width: 992px) {
+  .mushaf-sheet {
+    --pitch: 2.1em;
+    font-size: min(calc((100cqw - 24px) / 17.2), calc(38.5rem / 17.2));
+  }
 }
 
 .mushaf-sheet__meta,

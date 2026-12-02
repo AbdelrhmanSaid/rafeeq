@@ -80,6 +80,8 @@ function settleOn(page) {
   prefetchAround(page)
   // Reset now, not after the slots re-render, so a turn that follows at once slides from here.
   moveTrack(0, false)
+  // A page scrolled down (landscape, desktop) opens at its top when the reader comes back to it.
+  for (const slot of track.value?.children ?? []) if (Number(slot.dataset.page) !== page) slot.scrollTop = 0
   quranStore.lastPage = page
   keepPagesNear(page)
   if (page !== routePage.value) showPageInAddress(page)
@@ -392,6 +394,7 @@ usePageMeta(() => ({
           v-for="page in slots"
           :key="page"
           class="reader__slot"
+          :data-page="page"
           :style="slotStyle(page)"
           :inert="page !== current"
           :aria-hidden="page !== current || undefined"
@@ -400,6 +403,7 @@ usePageMeta(() => ({
             :page="page"
             :selected-key="highlightKey"
             :playing-key="recitation.playingKey.value"
+            :reveal-key="page === current ? (flashKey ?? recitation.playingKey.value) : null"
             :bookmarks="bookmarkColors"
             @tap="onTap"
             @select="onSelect"
@@ -488,7 +492,8 @@ usePageMeta(() => ({
 .reader__pager {
   position: relative;
   height: 100%;
-  overflow: hidden;
+  // clip, not hidden: an ayah scrolled into view must not slide the pager sideways.
+  overflow: clip;
   -webkit-user-select: none;
   user-select: none;
   touch-action: pinch-zoom;
@@ -505,5 +510,16 @@ usePageMeta(() => ({
   inset: 0;
   overflow: hidden;
   container-type: size;
+}
+
+@media (orientation: landscape), (min-width: 992px) {
+  .reader__pager {
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .reader__slot {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
 }
 </style>

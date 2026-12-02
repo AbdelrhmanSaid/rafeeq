@@ -116,3 +116,20 @@ describe('MushafPage, loaded', () => {
     wrapper.unmount()
   })
 })
+
+describe('MushafPage, scrolling to an ayah', () => {
+  it('brings the ayah it is given into view', async () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    const wrapper = mount(MushafPage, { props: { page: 3 } })
+    await flushPromises()
+    const key = Object.keys(page.verses).at(-1)
+    await wrapper.setProps({ revealKey: key })
+
+    // Its end, then its start, so the start wins when the ayah is taller than what shows.
+    const parts = wrapper.findAll(`[data-key="${key}"]`).map((part) => part.element)
+    expect(scrollIntoView.mock.contexts).toEqual([parts.at(-1), parts[0]])
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' })
+    delete Element.prototype.scrollIntoView
+  })
+})
