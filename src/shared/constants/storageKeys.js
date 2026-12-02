@@ -25,6 +25,7 @@ export const STORAGE_KEYS = {
 
   azkarProgress: 'azkar-progress',
   azkarFavorites: 'azkarFavorites',
+  hadithFavorites: 'hadithFavorites',
   quranFavorites: 'quranFavorites',
   // The single bookmark of the old reader, read once to move it into quranBookmarks on first load.
   quranBookmark: 'quranBookmark',

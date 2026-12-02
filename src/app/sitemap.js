@@ -1,4 +1,5 @@
 import azkarCategories from '../features/azkar/data/categories.js'
+import hadithBooks from '../features/hadith/data/books.js'
 import radios from '../features/radio/data/radios.js'
 import { PAGE_STARTS } from '../features/quran/data/mushaf-index.js'
 
@@ -9,6 +10,7 @@ export const STATIC_ROUTES = [
   '/',
   '/quran',
   '/azkar',
+  '/hadith',
   '/radio',
   '/qibla',
   '/sebha',
@@ -23,6 +25,7 @@ export function sitemapPaths() {
     ...STATIC_ROUTES,
     ...PAGE_STARTS.map((_, index) => `/quran/page/${index + 1}`),
     ...azkarCategories.map((category) => `/azkar/${category.slug}`),
+    ...hadithBooks.flatMap((book) => book.chapters.map((chapter) => `/hadith/${book.slug}/${chapter.id}`)),
     ...Object.keys(radios).map((slug) => `/radio/${slug}`),
   ]
 }
