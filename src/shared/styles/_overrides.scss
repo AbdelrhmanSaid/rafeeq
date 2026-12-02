@@ -1,9 +1,3 @@
-html[dir='rtl'],
-[data-sonner-toaster][dir='rtl'] {
-  --toast-button-margin-start: auto !important;
-  --toast-button-margin-end: 0 !important;
-}
-
 .btn-primary {
   --bs-btn-color: var(--app-on-primary);
   --bs-btn-bg: var(--bs-primary);
