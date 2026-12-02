@@ -7,6 +7,5 @@ export const appBuild = typeof __APP_BUILD__ === 'undefined' ? { id: 'dev', vers
 // The app's own pages are served from https://localhost, so links meant for others use the site's address.
 export const PUBLIC_ORIGIN = 'https://rafeeq.me'
 
-// The address of a page as someone else can open it: the site's in the app, the page's own on the web.
 export const pageUrl = (path = location.pathname + location.search + location.hash) =>
   new URL(path, isNativeApp ? PUBLIC_ORIGIN : location.origin).href

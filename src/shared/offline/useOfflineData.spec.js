@@ -15,7 +15,6 @@ vi.mock('idb-keyval', () => {
   }
 })
 
-// The real one imports its own idb-keyval, out of the mock's reach; like it, this one saves from a watcher.
 vi.mock('@vueuse/integrations/useIDBKeyval', async () => {
   const { ref, shallowRef, watch } = await import('vue')
   const { get, set } = await import('idb-keyval')

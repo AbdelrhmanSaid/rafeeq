@@ -20,6 +20,8 @@ The Android app is a Capacitor shell in `android/` (app id `me.rafeeq.twa`). Its
 ## Coding Style & Naming Conventions
 Use 2-space indentation, LF line endings, single quotes, no semicolons, trailing commas, and a 120-character Prettier print width. Prefer the `@/` alias for imports from `src`. Name Vue components in PascalCase (`PrayerTimes.vue`), composables with `use*` (`useAudioPlayer.js`), and specs as `*.spec.js`. Keep feature-specific logic inside its feature folder; move only genuinely reused code to `src/shared`.
 
+Comments are rare. Write one only for a reason the code can't show (a browser quirk, a constraint, a unit), in one short line that would still be true if the history were lost. Never write what a change did, the bug it fixed, a number you measured, what was tried, or anything from a review or discussion; that goes in the commit message or the reply. Don't add a comment to explain new code; if it needs one, simplify the code.
+
 ## Testing Guidelines
 Tests use Vitest with `jsdom`, globals enabled, and files matching `src/**/*.spec.js`. Place tests beside the code they exercise, especially for composables, `lib` helpers, and shared UI behavior. Add regression tests for bug fixes when the behavior can be isolated without a full browser. Run `bun run test:run` before opening a PR; use `bun run test:coverage` for larger changes.
 

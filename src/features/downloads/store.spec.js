@@ -59,7 +59,6 @@ vi.mock('@/features/quran/lib/mushafStorage', async () => {
 })
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 5))
-// For tests that wait on the store's own sleep: a real 5ms wait can end before it on a busy machine.
 const tick = () => vi.advanceTimersByTimeAsync(5)
 
 describe('download store', () => {

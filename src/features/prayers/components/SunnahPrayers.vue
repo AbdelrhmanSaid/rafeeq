@@ -54,7 +54,6 @@ const formatRakaa = (value) => {
           <span class="fw-semibold text-truncate">{{ prayer.name }}</span>
         </div>
         <div class="d-flex small">
-          <!-- The column labels are hidden from screen readers, so each value names its column. -->
           <span class="rakaa-col fw-semibold" :class="{ 'text-body-secondary': prayer.before === 0 }">
             <span class="visually-hidden">قبل </span>{{ formatRakaa(prayer.before) }}
           </span>
@@ -114,7 +113,6 @@ const formatRakaa = (value) => {
   color: color-mix(in srgb, var(--bs-primary) 35%, #fff);
 }
 
-/* Capped by the viewport too, so a large font scale on a narrow phone leaves room for the prayer's name. */
 .rakaa-col {
   width: min(4.5rem, 20vw);
   text-align: center;

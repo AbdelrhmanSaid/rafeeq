@@ -6,8 +6,6 @@ import { isCoordinate } from '@/features/prayers/lib/coordinates'
 
 const dayBefore = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1)
 
-// The times of the day whose prayers are running. Isha can fall after midnight (Helsinki in June), and until it
-// does that day is still yesterday.
 export function usePrayerDay(now, latitude, longitude) {
   const store = usePrayersStore()
 

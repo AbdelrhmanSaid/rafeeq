@@ -23,7 +23,6 @@ export function goldPriceNisab(goldPrice) {
   return price > 0 ? price * NISAB.gold : 0
 }
 
-// Trade goods are valued in money, so the same rule covers both.
 export const moneyZakat = (amount, nisab) => dueAbove(amount, nisab)
 export const goldZakat = (weight) => dueAbove(weight, NISAB.gold)
 export const silverZakat = (weight) => dueAbove(weight, NISAB.silver)

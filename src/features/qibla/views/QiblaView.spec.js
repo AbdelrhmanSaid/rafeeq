@@ -11,7 +11,6 @@ vi.mock('@/shared/utils/geolocation', () => ({
   getCurrentPosition: () => new Promise(() => {}),
 }))
 
-// jsdom has no orientation events.
 window.DeviceOrientationEvent ??= class extends Event {}
 
 let wrapper
@@ -21,7 +20,6 @@ beforeEach(() => {
   localStorage.setItem('latitude', '30.0444')
   localStorage.setItem('longitude', '31.2357')
   setActivePinia(createPinia())
-  // An iPhone: the permission prompt, which refuses the quiet try on opening, and no absolute event.
   delete window.ondeviceorientationabsolute
   window.DeviceOrientationEvent.requestPermission = async () => 'denied'
 })

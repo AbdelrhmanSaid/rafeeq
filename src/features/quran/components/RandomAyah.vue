@@ -59,7 +59,6 @@ const displayText = computed(() => {
   return ayah.value.text.trim()
 })
 
-// The ayah number keeps to the line of the ayah's last word.
 const ayahWords = computed(() => {
   const text = displayText.value.trim()
   const at = text.lastIndexOf(' ') + 1
@@ -185,7 +184,6 @@ async function toggleAyahPlayback() {
   background: radial-gradient(30rem 12rem at 50% -4rem, var(--app-tint), transparent 70%), var(--app-surface);
 }
 
-/* The shown ayah stays, dimmed, while the next one loads, so the buttons don't jump from under the finger. */
 .is-stale {
   opacity: 0.4;
 }

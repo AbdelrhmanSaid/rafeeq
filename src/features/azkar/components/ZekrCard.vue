@@ -233,7 +233,6 @@ function copyZekr() {
 .completed {
   background-color: color-mix(in srgb, var(--bs-primary) 4%, var(--app-surface));
 
-  /* Dimmed only as far as the text stays at 4.5:1 in the light looks. */
   .zekr-text {
     opacity: 0.65;
   }

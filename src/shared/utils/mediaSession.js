@@ -67,7 +67,6 @@ export function setMediaHandlers(handlers = {}) {
   }
 }
 
-// Whether the radio or a recitation is sounding, for whatever must not cut it off.
 export const mediaPlaying = ref(false)
 
 export function setMediaPlaybackState(state) {

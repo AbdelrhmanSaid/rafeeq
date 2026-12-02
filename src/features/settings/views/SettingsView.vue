@@ -142,7 +142,6 @@ provide(
     background: var(--app-surface-active);
   }
 
-  /* Inset, since the list clips anything drawn outside a row. */
   &:focus-visible {
     outline: 2px solid var(--app-focus-ring);
     outline-offset: -2px;

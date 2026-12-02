@@ -1,11 +1,10 @@
-// By GeolocationPositionError code: 1 denied, 2 unavailable, 3 timed out.
 export const LOCATION_ERRORS = {
   1: 'تم رفض إذن الوصول للموقع',
   2: 'الموقع غير متاح حالياً',
   3: 'فشل في تحديد الموقع',
 }
 
-// The plugin's errors, as those codes.
+// The plugin's errors, as the codes GeolocationPositionError uses: 1 denied, 2 unavailable, 3 timed out.
 const NATIVE_ERROR_CODES = {
   'OS-PLUG-GLOC-0003': 1,
   'OS-PLUG-GLOC-0007': 2,

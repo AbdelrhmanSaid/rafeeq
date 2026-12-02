@@ -45,7 +45,6 @@ describe('prayers store detect', () => {
     vi.useFakeTimers()
     const { getCurrentPosition: browserPosition } = await vi.importActual('@/shared/utils/geolocation')
     getCurrentPosition.mockImplementation(browserPosition)
-    // Like a browser, it waits forever unless given a timeout.
     vi.stubGlobal('navigator', {
       geolocation: {
         getCurrentPosition: (_, reject, { timeout = Infinity } = {}) => {

@@ -14,7 +14,6 @@ export const useAzkarProgress = (slug, persist = true) => {
     state.value = fresh()
   }
 
-  // Watched, not read once: the page holds a wake lock and is often left open past midnight.
   const now = useNow({ interval: 60_000 })
   watchEffect(() => {
     if (state.value.date !== dayOf(now.value)) reset()

@@ -8,7 +8,6 @@ export function useOfflineData(namespace) {
   const prefix = `${namespace}.`
 
   if (!instances.has(namespace)) {
-    // Detached from the component that happens to ask first, so saving keeps working after it unmounts.
     effectScope(true).run(() => {
       const { data: keys, isFinished } = useIDBKeyval(`offline-${namespace}`, [])
 

@@ -8,7 +8,7 @@ export function useBackNavigation() {
   const parent = computed(() => route.meta.parent)
 
   function goBack() {
-    // A deep link has no entry to go back to; its parent replaces it, so the phone's back button doesn't return here.
+    // A deep link has no history entry to go back to.
     if (window.history.state?.back) {
       router.back()
     } else {

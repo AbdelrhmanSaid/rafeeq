@@ -13,7 +13,6 @@ const loadTracker = () => {
       window.dataLayer.push(arguments)
     }
     window.gtag('js', new Date())
-    // The router reports every page view, the first included.
     window.gtag('config', measurementId, {
       send_page_view: false,
       // The app's pages are served from https://localhost, so they're reported under the site's address.
