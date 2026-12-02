@@ -282,7 +282,6 @@ const handleAssetAction = (asset) => {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
 }
 
 .downloads-summary__actions {
@@ -295,7 +294,6 @@ const handleAssetAction = (asset) => {
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 2.75rem;
     /* px, so a large text size goes to the labels and both still fit a 320px phone. */
     padding-inline: 14px;
     border-radius: 999px;
@@ -321,7 +319,7 @@ const handleAssetAction = (asset) => {
   padding: 0.625rem 1rem;
   border: 0;
   background: none;
-  color: var(--bs-danger);
+  color: var(--app-danger-ink);
   font-weight: 500;
 
   &:active:not(:disabled) {

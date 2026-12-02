@@ -108,7 +108,6 @@ function turnTo(page) {
     stop()
     settleOn(page)
   }
-  // Transitions inside the pages, like an ayah's highlight, bubble up to the track.
   const onTransitionEnd = (event) => event.target === track.value && event.propertyName === 'transform' && done()
   const fallback = setTimeout(done, 400)
   track.value?.addEventListener('transitionend', onTransitionEnd)
@@ -478,10 +477,6 @@ usePageMeta(() => ({
   display: flex;
   justify-content: center;
   gap: 0.5rem;
-
-  .btn {
-    min-height: 2.75rem;
-  }
 }
 
 .reader__pager {

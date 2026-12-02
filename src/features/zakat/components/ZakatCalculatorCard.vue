@@ -80,7 +80,7 @@ defineProps({
 }
 
 .zakat-hero__label {
-  color: color-mix(in srgb, var(--app-on-primary) 80%, var(--bs-primary));
+  color: var(--app-on-primary);
   font-size: 0.875rem;
 }
 

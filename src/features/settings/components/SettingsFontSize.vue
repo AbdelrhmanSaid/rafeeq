@@ -97,7 +97,6 @@ function increase() {
 
 .font-reset {
   min-width: 2.75rem;
-  min-height: 2.75rem;
 }
 
 @media (hover: hover) and (pointer: fine) {

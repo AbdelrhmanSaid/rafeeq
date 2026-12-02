@@ -129,7 +129,6 @@ async function importSettings(event) {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    min-height: 2.75rem;
     white-space: nowrap;
   }
 }

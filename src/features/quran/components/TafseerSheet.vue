@@ -29,7 +29,6 @@ const quranStore = useQuranStore()
 // Kept through the close animation.
 const displayAyah = ref(props.ayah)
 
-// The ayah number keeps to the line of the ayah's last word.
 const ayahWords = computed(() => {
   const text = displayAyah.value?.text?.trim() ?? ''
   const at = text.lastIndexOf(' ') + 1
@@ -138,9 +137,5 @@ watch(online, (isOnline) => {
   gap: 0.5rem;
   padding: 0.75rem 1rem 0;
   border-top: 1px solid var(--app-hairline);
-
-  .btn {
-    min-height: 2.75rem;
-  }
 }
 </style>

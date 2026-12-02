@@ -96,6 +96,10 @@ export function inkColor(rgb) {
   return '#000'
 }
 
+export function readablePrimary(rgb) {
+  return onColor(rgb) === '#fff' ? inkColor(rgb).slice(4, -1) : rgb
+}
+
 function setVars(vars) {
   const targets = [document.documentElement, document.body]
   for (const el of targets) {
@@ -128,7 +132,8 @@ export function applyPrimaryColor(color) {
     }
     const rgb = toRgbValue(fg)
     if (rgb) {
-      vars['--bs-primary-rgb'] = rgb
+      vars['--bs-primary-rgb'] = readablePrimary(rgb)
+      vars['--bs-primary'] = `rgb(${vars['--bs-primary-rgb']})`
       vars['--app-on-primary'] = onColor(rgb)
       vars['--app-primary-ink-light'] = inkColor(rgb)
     }

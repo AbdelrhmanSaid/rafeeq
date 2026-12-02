@@ -141,7 +141,21 @@ const isModifiedClick = (event) => event.metaKey || event.ctrlKey || event.shift
   background:
     radial-gradient(28rem 12rem at 50% 0, rgba(255, 255, 255, 0.16), transparent 70%),
     linear-gradient(180deg, color-mix(in srgb, var(--bs-primary) 70%, #000), var(--bs-primary));
-  color: #fff;
+  color: var(--app-on-primary);
+
+  @supports (color: rgb(from red r g b)) {
+    background:
+      radial-gradient(28rem 12rem at 50% 0, rgba(255, 255, 255, 0.16), transparent 70%),
+      linear-gradient(
+        180deg,
+        color-mix(
+          in srgb,
+          var(--bs-primary) 70%,
+          rgb(from var(--app-on-primary) calc(255 - r) calc(255 - g) calc(255 - b))
+        ),
+        var(--bs-primary)
+      );
+  }
 }
 
 .sky__scene {
@@ -153,11 +167,11 @@ const isModifiedClick = (event) => event.metaKey || event.ctrlKey || event.shift
 }
 
 .sky__moon {
-  fill: color-mix(in srgb, #fff 90%, var(--bs-primary));
+  fill: color-mix(in srgb, var(--app-on-primary) 90%, var(--bs-primary));
 }
 
 .sky__star {
-  fill: color-mix(in srgb, #fff 70%, var(--bs-primary));
+  fill: color-mix(in srgb, var(--app-on-primary) 70%, var(--bs-primary));
 }
 
 .sky__skyline {
@@ -189,7 +203,7 @@ const isModifiedClick = (event) => event.metaKey || event.ctrlKey || event.shift
   border: 0;
   border-radius: 50%;
   background: none;
-  color: #fff;
+  color: inherit;
 
   svg {
     width: 1.5rem;
@@ -214,7 +228,7 @@ const isModifiedClick = (event) => event.metaKey || event.ctrlKey || event.shift
   align-items: center;
   gap: 0.75rem;
   margin: 0.25rem 0 0;
-  color: color-mix(in srgb, #fff 80%, var(--bs-primary));
+  color: color-mix(in srgb, var(--app-on-primary) 80%, var(--bs-primary));
   font-size: 0.875rem;
 }
 
@@ -228,7 +242,7 @@ const isModifiedClick = (event) => event.metaKey || event.ctrlKey || event.shift
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: color-mix(in srgb, #fff 55%, var(--bs-primary));
+  background: color-mix(in srgb, var(--app-on-primary) 55%, var(--bs-primary));
 
   &.is-live {
     background: #ff6b5b;

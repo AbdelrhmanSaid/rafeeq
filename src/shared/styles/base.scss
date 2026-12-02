@@ -29,7 +29,6 @@
 @import 'overrides';
 
 :root {
-  /* In rem like the tab bar's contents, so the space kept for it grows with the font size. */
   --navbar-height: 4rem;
   --appbar-height: 3.5rem;
   --topnav-height: 4rem;
@@ -143,6 +142,10 @@ button,
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+}
+
+.btn {
+  min-height: 2.75rem;
 }
 
 /* Touch keeps the last :hover until the next tap, so neutralize Bootstrap's button hover where nothing can hover. */
@@ -487,6 +490,10 @@ body {
     color: var(--bs-secondary-color);
   }
 
+  &.text-danger {
+    color: var(--app-danger-ink) !important;
+  }
+
   &.text-danger > svg {
     color: inherit;
   }
@@ -555,15 +562,16 @@ body {
 body {
   --app-primary-ink: var(--app-primary-ink-light, var(--bs-primary));
   --app-focus-ring: var(--app-primary-ink);
+  --app-danger-ink: color-mix(in srgb, var(--bs-danger) 92%, #000);
 }
 
 body[data-bs-theme='dark'] {
   --app-primary-ink: var(--bs-primary);
 }
 
-/* The half-transparent primary rings measured under 3:1 against the page in every look. */
 [data-bs-theme='dark'] {
   --app-focus-ring: color-mix(in srgb, var(--bs-primary) 45%, #fff);
+  --app-danger-ink: color-mix(in srgb, var(--bs-danger) 60%, #fff);
 }
 
 .text-primary {
@@ -620,7 +628,6 @@ html [data-sonner-toaster][data-sonner-theme] {
   --normal-text: #171310;
 }
 
-/* Sonner's action button is 24px tall; an invisible hit area brings it to 44px without changing its look. */
 [data-sonner-toast] [data-button] {
   position: relative;
 

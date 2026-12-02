@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { inkColor, onColor, statusBarMode } from '@/shared/utils/css'
+import { inkColor, onColor, readablePrimary, statusBarMode } from '@/shared/utils/css'
 
 const luminance = (rgb) => {
   const [r, g, b] = rgb.map((channel) => {
@@ -14,6 +14,30 @@ describe('onColor', () => {
   it('puts white on a dark brand fill and near-black on a light one', () => {
     expect(onColor('13, 71, 161')).toBe('#fff')
     expect(onColor('194, 168, 120')).toBe('#1f1b16')
+  })
+})
+
+describe('readablePrimary', () => {
+  const whiteContrast = (rgb) => {
+    const [r, g, b] = rgb.split(',').map((c) => {
+      const v = Number(c) / 255
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+    })
+    return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05)
+  }
+
+  it('darkens teal just enough for white text to read on it', () => {
+    expect(whiteContrast('0, 137, 123')).toBeLessThan(4.5)
+
+    const teal = readablePrimary('0, 137, 123')
+
+    expect(whiteContrast(teal)).toBeGreaterThanOrEqual(4.5)
+    expect(Number(teal.split(',')[1])).toBeGreaterThan(120)
+  })
+
+  it('leaves alone a colour that already carries its text', () => {
+    expect(readablePrimary('27, 94, 32')).toBe('27, 94, 32')
+    expect(readablePrimary('194, 168, 120')).toBe('194, 168, 120')
   })
 })
 
