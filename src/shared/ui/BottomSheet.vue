@@ -263,6 +263,11 @@ useEventListener(panel, 'transitionend', onTransitionEnd)
   background-color: var(--app-surface);
   box-shadow: 0 -12px 40px -12px rgba(0, 0, 0, 0.25);
   outline: none;
+  // The sheet spans the screen, so with the phone on its side its content clears the camera cutout.
+  /*! rtl:begin:ignore */
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  /*! rtl:end:ignore */
 
   &::after {
     content: '';

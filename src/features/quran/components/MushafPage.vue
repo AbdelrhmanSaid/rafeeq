@@ -366,9 +366,17 @@ onBeforeUnmount(() => {
   place-items: center;
   width: 100%;
   height: 100%;
-  padding: calc(env(safe-area-inset-top, 0px) + 0.75rem) 0.75rem
-    calc(env(safe-area-inset-bottom, 0px) + 0.5rem + var(--player-room));
+  // The reader is fixed over the whole screen, so the page clears the bars and the camera cutout on every side,
+  // whichever way the phone is turned.
+  padding-top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem + var(--player-room));
+  /*! rtl:begin:ignore */
+  padding-left: calc(env(safe-area-inset-left, 0px) + 0.75rem);
+  padding-right: calc(env(safe-area-inset-right, 0px) + 0.75rem);
+  /*! rtl:end:ignore */
   --player-room: 0px;
+  // The width the page can take: the slot less the side gutters and insets.
+  --page-width: calc(100cqw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
 }
 
 /* Desktop keeps the player shown: the pill is 3.25rem tall, 0.75rem up. */
@@ -397,7 +405,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   width: var(--line-width);
   // Each banner uses 0.8em more than a line at the minimum pitch.
-  font-size: min(calc((100cqw - 24px) / 17.2), calc(var(--page-room) / (28 + var(--surah-lines) * 0.8)));
+  font-size: min(calc(var(--page-width) / 17.2), calc(var(--page-room) / (28 + var(--surah-lines) * 0.8)));
   color: var(--bs-body-color);
   -webkit-user-select: none;
   user-select: none;
@@ -425,7 +433,7 @@ onBeforeUnmount(() => {
 
   .mushaf-sheet {
     --pitch: 2.1em;
-    font-size: calc((100cqw - 24px) / 17.2);
+    font-size: calc(var(--page-width) / 17.2);
   }
 
   .ayah {
@@ -437,7 +445,7 @@ onBeforeUnmount(() => {
 @media (min-width: 992px) {
   .mushaf-sheet {
     --pitch: 2.1em;
-    font-size: min(calc((100cqw - 24px) / 17.2), calc(38.5rem / 17.2));
+    font-size: min(calc(var(--page-width) / 17.2), calc(38.5rem / 17.2));
   }
 }
 
