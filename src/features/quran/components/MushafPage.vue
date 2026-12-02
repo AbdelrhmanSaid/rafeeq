@@ -371,13 +371,12 @@ onBeforeUnmount(() => {
   // Only a sliver above and below: the bars overlay the page and hide on a tap, in either orientation.
   padding-top: calc(env(safe-area-inset-top, 0px) + 0.25rem);
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.25rem + var(--player-room));
-  /*! rtl:begin:ignore */
-  padding-left: calc(env(safe-area-inset-left, 0px) + 0.75rem);
-  padding-right: calc(env(safe-area-inset-right, 0px) + 0.75rem);
-  /*! rtl:end:ignore */
+  // Both sides take the larger inset: the cutout is on one side only, and the page stays centred on the screen.
+  --side-inset: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  padding-inline: calc(var(--side-inset) + 0.75rem);
   --player-room: 0px;
   // The width the page can take: the slot less the side gutters and insets.
-  --page-width: calc(100cqw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  --page-width: calc(100cqw - 24px - 2 * var(--side-inset));
 }
 
 /* Desktop keeps the player shown: the pill is 3.25rem tall, 0.75rem up. */
