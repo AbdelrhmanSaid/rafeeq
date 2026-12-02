@@ -33,6 +33,10 @@ watch(online, (isOnline) => {
   }
 })
 const isEmbedRoute = computed(() => route.path.startsWith('/embed'))
+
+// Toasts sit above the tab bar, which is 0 tall on desktop; Sonner adds the safe area itself only on phones.
+const toastOffset = { bottom: 'calc(var(--navbar-height) + env(safe-area-inset-bottom, 0px) + 24px)' }
+const mobileToastOffset = { bottom: 'calc(var(--navbar-height) + 16px)' }
 watch(isEmbedRoute, (embed) => document.body.classList.toggle('is-embed', embed), { immediate: true })
 
 let hasReloadedForUpdate = false
@@ -90,6 +94,8 @@ const updateSW = isNativeApp
     container-aria-label="الإشعارات"
     :theme="themeStore.mode"
     position="bottom-center"
+    :offset="isEmbedRoute ? undefined : toastOffset"
+    :mobile-offset="isEmbedRoute ? undefined : mobileToastOffset"
     :swipe-directions="['left', 'right', 'bottom']"
     :toast-options="{
       style: {

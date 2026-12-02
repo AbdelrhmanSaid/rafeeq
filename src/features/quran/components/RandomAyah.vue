@@ -59,6 +59,13 @@ const displayText = computed(() => {
   return ayah.value.text.trim()
 })
 
+// The ayah number keeps to the line of the ayah's last word.
+const ayahWords = computed(() => {
+  const text = displayText.value.trim()
+  const at = text.lastIndexOf(' ') + 1
+  return { head: text.slice(0, at), last: text.slice(at) }
+})
+
 const showTafseer = ref(false)
 const tafseerAyah = computed(() =>
   showTafseer.value && ayah.value
@@ -97,18 +104,14 @@ async function toggleAyahPlayback() {
 </script>
 
 <template>
-  <div class="card ayah-card">
-    <div v-if="isFetching || isRecoveringOnReconnect" class="card-body p-5">
-      <LoadingState message="جاري تحميل آية..." />
-    </div>
-
-    <div v-else-if="error" class="card-body p-5">
+  <div class="card ayah-card" :aria-busy="isFetching || isRecoveringOnReconnect">
+    <div v-if="error && !isFetching" class="card-body p-5">
       <OfflineState v-if="!online" :retry="execute" />
       <ErrorState v-else message="حدث خطأ أثناء تحميل الآية، برجاء المحاولة مرة أخرى." :retry="execute" />
     </div>
 
     <template v-else-if="ayah">
-      <div class="ayah-toolbar">
+      <div class="ayah-toolbar" :class="{ 'is-stale': isFetching }">
         <span class="chip ayah-surah">
           <IconBookmark size="14" aria-hidden="true" />
           <span>{{ normalizeQuranicText(ayah.surah.name) }}</span>
@@ -117,9 +120,12 @@ async function toggleAyahPlayback() {
         </span>
       </div>
 
-      <div class="card-body pt-3">
+      <div class="card-body pt-3" :class="{ 'is-stale': isFetching }">
         <p class="ayah-text font-quran">
-          {{ displayText }} <span class="ayah-number">{{ toArabicNumerals(ayah.numberInSurah) }}</span>
+          {{ ayahWords.head
+          }}<span class="text-nowrap"
+            >{{ ayahWords.last }} <span class="ayah-number">{{ toArabicNumerals(ayah.numberInSurah) }}</span></span
+          >
         </p>
       </div>
 
@@ -155,6 +161,10 @@ async function toggleAyahPlayback() {
       </div>
     </template>
 
+    <div v-else class="card-body p-5">
+      <LoadingState message="جاري تحميل آية..." />
+    </div>
+
     <TafseerSheet
       :ayah="tafseerAyah"
       has-prev
@@ -173,6 +183,16 @@ async function toggleAyahPlayback() {
   position: relative;
   overflow: hidden;
   background: radial-gradient(30rem 12rem at 50% -4rem, var(--app-tint), transparent 70%), var(--app-surface);
+}
+
+/* The shown ayah stays, dimmed, while the next one loads, so the buttons don't jump from under the finger. */
+.is-stale {
+  opacity: 0.4;
+}
+
+.ayah-toolbar,
+.ayah-card .card-body {
+  transition: opacity 0.2s ease;
 }
 
 .ayah-toolbar {

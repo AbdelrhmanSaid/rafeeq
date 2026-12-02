@@ -29,7 +29,8 @@
 @import 'overrides';
 
 :root {
-  --navbar-height: 64px;
+  /* In rem like the tab bar's contents, so the space kept for it grows with the font size. */
+  --navbar-height: 4rem;
   --appbar-height: 3.5rem;
   --topnav-height: 4rem;
   --header-offset: var(--appbar-height);
@@ -422,7 +423,7 @@ body {
 }
 
 .search-field__input {
-  height: 2.5rem;
+  height: 2.75rem;
   padding-block: 0;
   padding-inline: 2.5rem 0.875rem;
   border-radius: var(--bs-border-radius);
@@ -496,7 +497,7 @@ body {
   }
 
   &:focus-visible {
-    outline: 2px solid rgba(var(--bs-primary-rgb), 0.5);
+    outline: 2px solid var(--app-focus-ring);
     outline-offset: -2px;
   }
 }
@@ -553,10 +554,16 @@ body {
 
 body {
   --app-primary-ink: var(--app-primary-ink-light, var(--bs-primary));
+  --app-focus-ring: var(--app-primary-ink);
 }
 
 body[data-bs-theme='dark'] {
   --app-primary-ink: var(--bs-primary);
+}
+
+/* The half-transparent primary rings measured under 3:1 against the page in every look. */
+[data-bs-theme='dark'] {
+  --app-focus-ring: color-mix(in srgb, var(--bs-primary) 45%, #fff);
 }
 
 .text-primary {
@@ -568,18 +575,9 @@ body[data-bs-theme='dark'] {
 button:focus-visible,
 [role='button']:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--app-primary-ink);
+  outline: 2px solid var(--app-focus-ring);
   outline-offset: 2px;
   box-shadow: none;
-}
-
-[data-bs-theme='dark'] {
-  .btn:focus-visible,
-  button:focus-visible,
-  [role='button']:focus-visible,
-  a:focus-visible {
-    outline-color: color-mix(in srgb, var(--bs-primary) 45%, #fff);
-  }
 }
 
 .is-spinning {
@@ -620,6 +618,17 @@ html [data-sonner-toaster][data-sonner-theme] {
 [data-bs-theme='dark'] [data-sonner-toaster][data-sonner-theme] {
   --normal-bg: color-mix(in srgb, var(--bs-primary) 12%, #f4f1ee);
   --normal-text: #171310;
+}
+
+/* Sonner's action button is 24px tall; an invisible hit area brings it to 44px without changing its look. */
+[data-sonner-toast] [data-button] {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -10px -4px;
+  }
 }
 
 .list-title {

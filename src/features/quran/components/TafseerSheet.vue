@@ -29,6 +29,13 @@ const quranStore = useQuranStore()
 // Kept through the close animation.
 const displayAyah = ref(props.ayah)
 
+// The ayah number keeps to the line of the ayah's last word.
+const ayahWords = computed(() => {
+  const text = displayAyah.value?.text?.trim() ?? ''
+  const at = text.lastIndexOf(' ') + 1
+  return { head: text.slice(0, at), last: text.slice(at) }
+})
+
 // Edition changes here are temporary and do not replace the saved default.
 const edition = ref(quranStore.currentTafseer)
 
@@ -60,8 +67,11 @@ watch(online, (isOnline) => {
       <div ref="scroller" class="tafseer__scroll p-4" :aria-busy="isFetching">
         <template v-if="displayAyah">
           <p class="fs-3 text-center lh-lg font-quran mb-4">
-            {{ displayAyah.text }}
-            <span class="ayah-number">{{ toArabicNumerals(displayAyah.numberInSurah) }}</span>
+            {{ ayahWords.head
+            }}<span class="text-nowrap"
+              >{{ ayahWords.last }}
+              <span class="ayah-number">{{ toArabicNumerals(displayAyah.numberInSurah) }}</span></span
+            >
           </p>
 
           <div class="row-group mb-4">
@@ -128,5 +138,9 @@ watch(online, (isOnline) => {
   gap: 0.5rem;
   padding: 0.75rem 1rem 0;
   border-top: 1px solid var(--app-hairline);
+
+  .btn {
+    min-height: 2.75rem;
+  }
 }
 </style>

@@ -116,7 +116,8 @@ onMounted(async () => {
 })
 
 const recipients = [
-  'الفقراء والمساكين',
+  'الفقراء',
+  'المساكين',
   'العاملين عليها',
   'المؤلفة قلوبهم',
   'في الرقاب',
@@ -252,6 +253,7 @@ const conditions = {
 .zakat-nav-item {
   width: auto;
   flex-shrink: 0;
+  min-height: 2.75rem;
   border-color: var(--app-hairline);
   padding: 0.5rem 0.9rem;
   font-size: 0.85rem;

@@ -34,6 +34,13 @@ describe('SunnahPrayers', () => {
     expect(rowNames(mount(SunnahPrayers))).toEqual(['الظهر'])
   })
 
+  it('names the column of each count for screen readers', () => {
+    currentPrayerKey.value = 'Dhuhr'
+    const row = mount(SunnahPrayers).find('.sunnah-row')
+
+    expect(row.findAll('.rakaa-col').map((cell) => cell.text())).toEqual(['قبل ٤ ركعات', 'بعد ٤ ركعات'])
+  })
+
   it('lists every prayer without a toggle when no location is set', () => {
     const wrapper = mount(SunnahPrayers)
 

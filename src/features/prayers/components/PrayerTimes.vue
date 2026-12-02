@@ -346,8 +346,9 @@ const nextPrayerTime = computed(() => (nextPrayerAt.value ? formatTiming(nextPra
   text-align: center;
 }
 
+/* The least that keeps 4.5:1 over the gradient where the strip sits. */
 .prayer-strip__item--past {
-  color: color-mix(in srgb, var(--app-on-primary) 50%, var(--bs-primary));
+  color: color-mix(in srgb, var(--app-on-primary) 70%, var(--bs-primary));
 }
 
 .prayer-strip__item--next {

@@ -59,7 +59,8 @@ defineProps({
   flex-shrink: 0;
   align-items: center;
   gap: 0.125rem;
-  margin: -0.5rem -0.5rem -0.5rem 0;
+  min-height: 2.75rem;
+  margin: -0.625rem -0.5rem -0.625rem 0;
   padding: 0.5rem;
   border-radius: var(--bs-border-radius);
   color: var(--app-primary-ink);
@@ -72,7 +73,7 @@ defineProps({
   }
 
   &:focus-visible {
-    outline: 2px solid rgba(var(--bs-primary-rgb), 0.5);
+    outline: 2px solid var(--app-focus-ring);
     outline-offset: -2px;
   }
 }

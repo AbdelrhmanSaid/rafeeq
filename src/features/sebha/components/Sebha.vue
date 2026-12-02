@@ -70,6 +70,11 @@ function reset() {
   flex-direction: column;
   align-items: center;
   min-height: 100%;
+
+  /* Upright, the heading, reset button and bars take about 18rem; the ring gets what is left of a short screen. */
+  @media (orientation: portrait) {
+    --sebha-ring: min(18rem, 80vw, 100dvh - 18rem);
+  }
 }
 
 .sebha__tap {

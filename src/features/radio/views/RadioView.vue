@@ -67,7 +67,7 @@ const radiosList = Object.entries(radiosData).map(([slug, station]) => ({
       <template #default="{ item, index }">
         <RouterLink
           :to="{ name: 'radio-station', params: { slug: item.slug } }"
-          class="flex-grow-1 radio-link d-flex align-items-center gap-3 min-w-0"
+          class="stretched-link flex-grow-1 radio-link d-flex align-items-center gap-3 min-w-0"
         >
           <span class="list-index">{{ toArabicNumerals(index + 1) }}</span>
           <StationName :name="item.name" :description="item.description" />
@@ -78,7 +78,7 @@ const radiosList = Object.entries(radiosData).map(([slug, station]) => ({
         <button
           v-if="store.station === item.url && store.status !== 'paused'"
           type="button"
-          class="btn btn-flat btn-icon"
+          class="btn btn-flat btn-icon position-relative z-1"
           :aria-label="`إيقاف ${item.title}`"
           @click.stop="store.stop()"
         >
@@ -89,7 +89,7 @@ const radiosList = Object.entries(radiosData).map(([slug, station]) => ({
         <button
           v-else
           type="button"
-          class="btn btn-flat btn-icon"
+          class="btn btn-flat btn-icon position-relative z-1"
           :aria-label="`تشغيل ${item.title}`"
           @click.stop="store.play(item.url, item)"
         >
@@ -122,11 +122,11 @@ const radiosList = Object.entries(radiosData).map(([slug, station]) => ({
     }
 
     .station-name__detail {
-      color: color-mix(in srgb, var(--app-on-primary) 82%, var(--bs-primary));
+      color: color-mix(in srgb, var(--app-on-primary) 88%, var(--bs-primary));
     }
 
     .list-index {
-      background: color-mix(in srgb, var(--app-on-primary) 20%, transparent);
+      background: color-mix(in srgb, var(--app-on-primary) 12%, transparent);
       color: var(--app-on-primary);
     }
   }

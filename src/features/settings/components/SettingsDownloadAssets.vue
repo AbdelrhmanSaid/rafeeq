@@ -273,11 +273,8 @@ const handleAssetAction = (asset) => {
 
 .downloads-summary__status {
   margin: 0;
-  overflow: hidden;
   color: var(--bs-secondary-color);
   font-size: 0.8125rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .downloads-summary__cta {
@@ -337,7 +334,7 @@ const handleAssetAction = (asset) => {
   }
 
   &:focus-visible {
-    outline: 2px solid rgba(var(--bs-primary-rgb), 0.5);
+    outline: 2px solid var(--app-focus-ring);
     outline-offset: -2px;
   }
 }

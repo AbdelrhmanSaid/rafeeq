@@ -36,7 +36,7 @@ const formatRakaa = (value) => {
   <div>
     <div class="d-flex align-items-center px-3 pb-2">
       <h2 v-if="title" class="list-title sunnah-header__title">{{ title }}</h2>
-      <div class="d-flex small text-body-secondary ms-auto">
+      <div class="d-flex small text-body-secondary ms-auto" aria-hidden="true">
         <span class="rakaa-col">قبل</span>
         <span class="rakaa-col">بعد</span>
       </div>
@@ -54,11 +54,12 @@ const formatRakaa = (value) => {
           <span class="fw-semibold text-truncate">{{ prayer.name }}</span>
         </div>
         <div class="d-flex small">
+          <!-- The column labels are hidden from screen readers, so each value names its column. -->
           <span class="rakaa-col fw-semibold" :class="{ 'text-body-secondary': prayer.before === 0 }">
-            {{ formatRakaa(prayer.before) }}
+            <span class="visually-hidden">قبل </span>{{ formatRakaa(prayer.before) }}
           </span>
           <span class="rakaa-col fw-semibold" :class="{ 'text-body-secondary': prayer.after === 0 }">
-            {{ formatRakaa(prayer.after) }}
+            <span class="visually-hidden">بعد </span>{{ formatRakaa(prayer.after) }}
           </span>
         </div>
       </div>
@@ -101,6 +102,7 @@ const formatRakaa = (value) => {
 }
 
 .sunnah-toggle {
+  min-height: 2.75rem;
   padding-block: 0.625rem;
   color: var(--app-primary-ink);
   font-size: 0.875rem;
@@ -112,8 +114,9 @@ const formatRakaa = (value) => {
   color: color-mix(in srgb, var(--bs-primary) 35%, #fff);
 }
 
+/* Capped by the viewport too, so a large font scale on a narrow phone leaves room for the prayer's name. */
 .rakaa-col {
-  width: 4.5rem;
+  width: min(4.5rem, 20vw);
   text-align: center;
   flex-shrink: 0;
 }

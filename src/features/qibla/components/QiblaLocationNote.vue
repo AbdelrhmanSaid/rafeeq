@@ -44,6 +44,10 @@ const doubt = computed(() => {
   background: none;
   color: var(--qibla-accent, var(--app-primary-ink));
   font-size: 0.875rem;
+
+  &:active {
+    opacity: 0.6;
+  }
 }
 
 [data-bs-theme='dark'] .qibla-note__refresh {

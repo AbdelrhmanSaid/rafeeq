@@ -25,7 +25,7 @@ const isPhone = useIsMobile()
       ref="row"
       type="button"
       class="select-row__button"
-      :aria-haspopup="isPhone ? 'dialog' : 'true'"
+      aria-haspopup="dialog"
       :aria-expanded="open"
       @click="open = !open"
     >
@@ -64,7 +64,7 @@ const isPhone = useIsMobile()
 
   &:focus-visible {
     border-radius: var(--bs-border-radius);
-    outline: 2px solid rgba(var(--bs-primary-rgb), 0.5);
+    outline: 2px solid var(--app-focus-ring);
     outline-offset: 2px;
   }
 }

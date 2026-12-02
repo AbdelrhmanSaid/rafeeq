@@ -110,7 +110,7 @@ const destinations = navigation.filter((item) => item.menus.includes('primary'))
   }
 
   &:focus-visible {
-    outline: 2px solid rgba(var(--bs-primary-rgb), 0.5);
+    outline: 2px solid var(--app-focus-ring);
     outline-offset: -2px;
   }
 }
@@ -143,12 +143,12 @@ const destinations = navigation.filter((item) => item.menus.includes('primary'))
   align-items: center;
   gap: 0.5rem;
   padding-inline: 0.875rem;
-  color: color-mix(in srgb, var(--bs-body-color) 55%, var(--bs-body-bg));
+  color: color-mix(in srgb, var(--bs-body-color) 68%, var(--bs-body-bg));
   font-weight: 500;
   text-decoration: none;
 
   &:focus-visible {
-    outline: 2px solid rgba(var(--bs-primary-rgb), 0.5);
+    outline: 2px solid var(--app-focus-ring);
     outline-offset: -0.75rem;
     border-radius: var(--bs-border-radius);
   }

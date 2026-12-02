@@ -54,7 +54,12 @@ const groups = computed(() =>
         </ul>
       </section>
 
-      <button v-if="results.hasMore" type="button" class="btn btn-flat w-100 mt-3" @click="results.showMore()">
+      <button
+        v-if="results.hasMore"
+        type="button"
+        class="btn btn-flat w-100 mt-3 ayah-results__more"
+        @click="results.showMore()"
+      >
         عرض المزيد
       </button>
     </template>
@@ -71,6 +76,10 @@ const groups = computed(() =>
   flex-shrink: 0;
   font-size: 0.875rem;
   font-weight: 400;
+}
+
+.ayah-results__more {
+  min-height: 2.75rem;
 }
 
 .ayah-results__note {

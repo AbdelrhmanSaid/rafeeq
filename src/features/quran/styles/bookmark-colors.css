@@ -1,6 +1,8 @@
+/* --mark-on: the check drawn on a solid swatch; dark where white falls under 3:1. */
 .mark-gold {
   --mark: rgba(234, 179, 8, 0.26);
   --mark-solid: #d29e0c;
+  --mark-on: #1f1b16;
 }
 
 .mark-green {
@@ -32,6 +34,7 @@
   .mark-green {
     --mark: rgba(34, 197, 94, 0.28);
     --mark-solid: #34c46a;
+    --mark-on: #1f1b16;
   }
 
   .mark-blue {

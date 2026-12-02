@@ -150,11 +150,11 @@ const clearSearch = () => {
 .search-field__clear {
   position: absolute;
   top: 50%;
-  inset-inline-end: 0.25rem;
+  inset-inline-end: 0;
   display: grid;
   place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   border: 0;
   border-radius: 50%;

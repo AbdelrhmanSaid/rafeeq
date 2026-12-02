@@ -140,7 +140,7 @@ const share = async () => {
   padding: 0;
   border: 0;
   background: none;
-  color: #fff;
+  color: var(--mark-on, #fff);
 
   &::before {
     content: '';
@@ -160,7 +160,7 @@ const share = async () => {
   }
 
   &:focus-visible {
-    outline: 2px solid rgba(var(--bs-primary-rgb), 0.5);
+    outline: 2px solid var(--app-focus-ring);
     outline-offset: -2px;
     border-radius: 50%;
   }

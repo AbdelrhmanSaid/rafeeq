@@ -105,7 +105,7 @@ const links = [{ title: 'قناة التليجرام', link: TELEGRAM_URL, icon:
   }
 
   &:focus-visible {
-    outline: 2px solid rgba(var(--bs-primary-rgb), 0.5);
+    outline: 2px solid var(--app-focus-ring);
     outline-offset: -2px;
   }
 }

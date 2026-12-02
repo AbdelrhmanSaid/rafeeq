@@ -156,10 +156,24 @@ const reciterStyle = computed(() => recordingStyle(quranStore.reciter))
 
 .player-pill__play,
 .player-pill__reciter {
+  position: relative;
+
+  // 44px targets around the 36px controls, without growing the pill.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -0.25rem;
+  }
+
   &:focus-visible {
-    outline: 2px solid rgba(var(--bs-primary-rgb), 0.5);
+    outline: 2px solid var(--app-focus-ring);
     outline-offset: 2px;
   }
+}
+
+// Only taller: sideways it would overlap the play button's target.
+.player-pill__reciter::after {
+  inset-inline: 0;
 }
 
 .player-pill__style {

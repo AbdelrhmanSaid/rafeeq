@@ -76,7 +76,6 @@ const azkar = [
 .quick-row__chevron {
   flex-shrink: 0;
   color: var(--bs-secondary-color);
-  opacity: 0.6;
 }
 
 [dir='ltr'] .quick-row__chevron {

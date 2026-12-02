@@ -71,7 +71,11 @@ const { canInstall, install, dismiss } = useInstallPrompt()
 
   &__install {
     order: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
+    min-height: 2.75rem;
     padding-block: 0.45rem;
   }
 }
@@ -85,7 +89,9 @@ const { canInstall, install, dismiss } = useInstallPrompt()
 
     &__install {
       order: 0;
+      display: inline-block;
       width: auto;
+      min-height: 0;
       padding-block: 0.25rem;
     }
   }

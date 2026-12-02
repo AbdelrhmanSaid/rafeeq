@@ -118,8 +118,10 @@ const resources = [
   text-decoration: none;
   transition: color 0.2s;
 
-  &:hover {
-    color: var(--app-primary-ink);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--app-primary-ink);
+    }
   }
 }
 

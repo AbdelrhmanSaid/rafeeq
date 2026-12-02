@@ -141,6 +141,12 @@ provide(
   &:active {
     background: var(--app-surface-active);
   }
+
+  /* Inset, since the list clips anything drawn outside a row. */
+  &:focus-visible {
+    outline: 2px solid var(--app-focus-ring);
+    outline-offset: -2px;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -162,7 +168,7 @@ provide(
 }
 
 [data-bs-theme='dark'] .settings-row__icon {
-  color: color-mix(in srgb, var(--bs-primary) 28%, #fff);
+  color: color-mix(in srgb, var(--bs-primary) 35%, #fff);
 }
 
 .settings-row__label {

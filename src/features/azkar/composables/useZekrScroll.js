@@ -15,7 +15,8 @@ export function useZekrScroll(card) {
     }
     if (!nextCard?.matches?.(ZEKR_CARD_SELECTOR)) return
 
-    nextCard.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    nextCard.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' })
   }
 
   return { scrollToNextZekr }
