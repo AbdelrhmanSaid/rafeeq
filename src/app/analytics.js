@@ -1,4 +1,10 @@
+import { isNativeApp, PUBLIC_ORIGIN, publicUrl } from '@/shared/utils/platform'
+
 const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID
+
+// The app's pages are served from https://localhost, so they're reported under the site's address.
+const origin = () => (isNativeApp ? PUBLIC_ORIGIN : window.location.origin)
+const currentUrl = () => (isNativeApp ? publicUrl() : window.location.href)
 
 let trackerPromise
 
@@ -20,7 +26,8 @@ const loadTracker = () => {
       window.dataLayer.push(arguments)
     }
     window.gtag('js', new Date())
-    window.gtag('config', measurementId)
+    if (isNativeApp) window.gtag('config', measurementId, { page_location: currentUrl() })
+    else window.gtag('config', measurementId)
 
     const script = document.createElement('script')
     script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`
@@ -40,7 +47,7 @@ export const trackPageview = (path) => {
   tracker?.then((gtag) => {
     if (!gtag) return
 
-    const url = path ? new URL(path, window.location.origin).toString() : window.location.href
+    const url = path ? new URL(path, origin()).toString() : currentUrl()
 
     gtag('event', 'page_view', {
       page_path: path || window.location.pathname,
