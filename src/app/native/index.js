@@ -1,5 +1,5 @@
 import { App } from '@capacitor/app'
-import { registerPlugin, SystemBars, SystemBarsStyle, SystemBarType } from '@capacitor/core'
+import { Capacitor, registerPlugin, SystemBars, SystemBarsStyle, SystemBarType } from '@capacitor/core'
 import { SplashScreen } from '@capacitor/splash-screen'
 import { toRgbValue } from '@/shared/utils/css'
 import { startLiveUpdates } from './liveUpdate'
@@ -8,6 +8,8 @@ const APP_LINK_HOST = 'rafeeq.me'
 
 // MainActivity.WindowColorsPlugin: the bar strips' colours where the WebView can't draw under the bars.
 const WindowColors = registerPlugin('WindowColors')
+// MainActivity.StatusBarMotionPlugin (from versionCode 11): slides the status bar on the page's timing.
+const StatusBarMotion = registerPlugin('StatusBarMotion')
 
 // A rafeeq.me link or a launcher shortcut opens its page in the app.
 function pathOf(url) {
@@ -65,8 +67,20 @@ export function setSystemBarsTheme(mode) {
   if (top && bottom) WindowColors.set({ top, bottom }).catch(() => {})
 }
 
-// The Quran reader hides the status bar with its own bars; the navigation bar stays for back and home.
+// The app bar's own transitions (AppBar.vue): out in 0.25s ease-in, back in 0.3s on --app-ease-out.
+const STATUS_BAR_MOTION = {
+  hide: { duration: 250, easing: [0.42, 0, 1, 1] },
+  show: { duration: 300, easing: [0.23, 1, 0.32, 1] },
+}
+
+// The Quran reader hides the status bar with its own bars, sliding with them; the navigation bar stays for back and
+// home. Older app versions without StatusBarMotion hide it with Android's own fade.
 export function setStatusBarHidden(hidden) {
+  if (Capacitor.isPluginAvailable('StatusBarMotion')) {
+    StatusBarMotion.setHidden({ hidden, ...STATUS_BAR_MOTION[hidden ? 'hide' : 'show'] }).catch(() => {})
+    return
+  }
+
   const options = { bar: SystemBarType.StatusBar }
   ;(hidden ? SystemBars.hide(options) : SystemBars.show(options)).catch(() => {})
 }

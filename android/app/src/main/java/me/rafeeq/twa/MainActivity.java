@@ -18,8 +18,10 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(WindowColorsPlugin.class);
         registerPlugin(GalleryPlugin.class);
+        registerPlugin(StatusBarMotionPlugin.class);
         super.onCreate(savedInstanceState);
         bridge.setWebViewClient(new PackagedFontsWebViewClient(bridge));
+        StatusBarMotionPlugin.keepStatusBarInset(bridge.getWebView());
     }
 
     /**
