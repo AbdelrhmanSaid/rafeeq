@@ -8,9 +8,7 @@ import { isVerse, pageOfAyah, verseKey } from '@/features/quran/lib/mushaf'
 import { SETTINGS_SECTION_LABELS } from '@/features/settings/lib/sections'
 
 function withEmbedAliases(routes) {
-  return routes.map((route) =>
-    route.noEmbed ? route : { ...route, alias: [...(route.alias || []), `/embed${route.path}`] },
-  )
+  return routes.map((route) => (route.noEmbed ? route : { ...route, alias: `/embed${route.path}` }))
 }
 
 const router = createRouter({

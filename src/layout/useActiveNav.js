@@ -1,7 +1,7 @@
 import { useRoute } from 'vue-router'
 
 const NAV_GROUPS = {
-  quran: ['quran', 'quran-surah', 'quran-page'],
+  quran: ['quran', 'quran-page'],
   azkar: ['azkar', 'azkar-category'],
   radio: ['radio', 'radio-station'],
   more: ['more', 'qibla', 'zakat', 'sebha', 'settings', 'settings-section', 'privacy'],

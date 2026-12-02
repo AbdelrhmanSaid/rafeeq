@@ -4,7 +4,6 @@ import { useRoute } from 'vue-router'
 import Heading from '@/shared/ui/Heading.vue'
 import Page from '@/layout/Page.vue'
 import ErrorState from '@/shared/ui/ErrorState.vue'
-import { IconAlertTriangle } from '@tabler/icons-vue'
 import PrayerTimes from '@/features/prayers/components/PrayerTimes.vue'
 import SunnahPrayers from '@/features/prayers/components/SunnahPrayers.vue'
 import Sebha from '@/features/sebha/components/Sebha.vue'
@@ -61,7 +60,6 @@ const componentProps = computed(() => ({
 
     <ErrorState
       v-else
-      :icon="IconAlertTriangle"
       :level="1"
       title="المكوّن غير موجود"
       :message="`لا يوجد مكوّن باسم «${route.params.component}». تحقق من رابط التضمين.`"

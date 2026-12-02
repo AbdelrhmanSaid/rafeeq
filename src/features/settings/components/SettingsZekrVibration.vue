@@ -3,7 +3,7 @@ import { computed, useId } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useAppStore } from '@/app/stores/app'
 import { toArabicNumerals } from '@/shared/utils/arabic'
-import SettingsSection from './SettingsSection.vue'
+import SettingsSection from '@/features/settings/components/SettingsSection.vue'
 
 const appStore = useAppStore()
 const { zekrVibrationEnabled, zekrVibrationIntensity } = storeToRefs(appStore)

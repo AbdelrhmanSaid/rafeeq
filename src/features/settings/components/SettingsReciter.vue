@@ -3,7 +3,7 @@ import reciters from '@/features/quran/data/reciters.js'
 import { useQuranStore } from '@/features/quran/store.js'
 import { normalizeRewaya } from '@/features/quran/lib/reciters'
 import { computed } from 'vue'
-import SettingsSection from './SettingsSection.vue'
+import SettingsSection from '@/features/settings/components/SettingsSection.vue'
 import SelectRow from '@/shared/ui/SelectRow.vue'
 
 const quranStore = useQuranStore()

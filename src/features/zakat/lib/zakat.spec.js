@@ -6,7 +6,6 @@ import {
   goldZakat,
   silverZakat,
   cropsZakat,
-  businessZakat,
   camelsZakat,
   cowsZakat,
   sheepZakat,
@@ -16,27 +15,24 @@ import {
 
 describe('goldPriceNisab', () => {
   it('derives nisab from a live gold price', () => {
-    expect(goldPriceNisab(3000, NISAB.money)).toBe(3000 * NISAB.gold)
+    expect(goldPriceNisab(3000)).toBe(3000 * NISAB.gold)
   })
 
-  it('falls back when the price is empty or non-positive', () => {
-    expect(goldPriceNisab('', 2156.25)).toBe(2156.25)
-    expect(goldPriceNisab(0, 2156.25)).toBe(2156.25)
-    expect(goldPriceNisab(-5, 2156.25)).toBe(2156.25)
+  it('is 0 while the price is empty or non-positive', () => {
+    expect(goldPriceNisab('')).toBe(0)
+    expect(goldPriceNisab(0)).toBe(0)
+    expect(goldPriceNisab(-5)).toBe(0)
   })
 })
 
 describe('monetary zakat (2.5% above nisab)', () => {
-  it('returns 0 below nisab and 2.5% at or above', () => {
-    expect(moneyZakat(2000, NISAB.money)).toBe(0)
-    expect(moneyZakat(NISAB.money, NISAB.money)).toBeCloseTo(53.90625)
-    expect(moneyZakat(10000, NISAB.money)).toBe(250)
-    expect(moneyZakat('', NISAB.money)).toBe(0)
-  })
+  const nisab = 2156.25
 
-  it('applies the same rule to business assets', () => {
-    expect(businessZakat(2000, NISAB.business)).toBe(0)
-    expect(businessZakat(10000, NISAB.business)).toBe(250)
+  it('returns 0 below nisab and 2.5% at or above', () => {
+    expect(moneyZakat(2000, nisab)).toBe(0)
+    expect(moneyZakat(nisab, nisab)).toBeCloseTo(53.90625)
+    expect(moneyZakat(10000, nisab)).toBe(250)
+    expect(moneyZakat('', nisab)).toBe(0)
   })
 })
 

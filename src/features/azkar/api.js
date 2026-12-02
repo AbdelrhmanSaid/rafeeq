@@ -1,5 +1,5 @@
 import { useOfflineData } from '@/shared/offline/useOfflineData'
-import { cachedFetch } from '@/shared/offline/cachedFetch'
+import { cachedFetch } from '@/features/azkar/lib/cachedFetch'
 import { API } from '@/shared/constants/api'
 import categories from '@/features/azkar/data/categories.js'
 

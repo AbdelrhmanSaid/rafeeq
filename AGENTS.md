@@ -1,7 +1,7 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-Rafeeq is a Vue 3 + Vite PWA. Application setup lives in `src/app` (`main.js`, router, stores, PWA config), shared layout components live in `src/layout`, and cross-feature utilities live in `src/shared`. Feature code is grouped under `src/features/<feature>` with common subfolders such as `views`, `components`, `composables`, `data`, and `lib`; follow that pattern for new features. Static data, icons, images, and service-worker files live in `public`. Build output in `dist` and `dist-app` and dependencies in `node_modules` are generated and should not be edited manually.
+Rafeeq is a Vue 3 + Vite PWA. Application setup lives in `src/app` (`main.js`, router, stores, PWA config), shared layout components live in `src/layout`, and cross-feature utilities live in `src/shared`. Feature code is grouped under `src/features/<feature>` with common subfolders such as `views`, `components`, `composables`, `data`, and `lib`; follow that pattern for new features. Static data, fonts, icons, and images live in `public`. Build output in `dist` and `dist-app` and dependencies in `node_modules` are generated and should not be edited manually.
 
 The Android app is a Capacitor shell in `android/` (app id `me.rafeeq.twa`). Its web layer is the same code built with `--mode native` (no service worker, no downloads section; `isNativeApp` in `src/shared/utils/platform.js`), and its startup code lives in `src/app/native`. Check `import.meta.env.MODE === 'native'` inline wherever a Capacitor plugin is imported, so the web build leaves it out.
 

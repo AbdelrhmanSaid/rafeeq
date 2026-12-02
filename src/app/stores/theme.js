@@ -31,7 +31,7 @@ export const useThemeStore = defineStore('theme', () => {
   const pageTheme = ref(null)
 
   const resolvedTheme = computed(() => {
-    if (themeOf(pageTheme.value)?.scheme) return pageTheme.value
+    if (pageTheme.value) return pageTheme.value
     // An unknown saved value, from an edited backup, follows the phone.
     if (themeOf(mode.value)?.scheme) return mode.value
     return prefersDark.value ? 'dark' : 'light'

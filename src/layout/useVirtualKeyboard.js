@@ -27,7 +27,7 @@ export function resetKeyboard() {
 }
 
 export function useVirtualKeyboard() {
-  const viewport = typeof window !== 'undefined' ? window.visualViewport : null
+  const viewport = window.visualViewport
 
   if (viewport && !subscribed) {
     subscribed = true

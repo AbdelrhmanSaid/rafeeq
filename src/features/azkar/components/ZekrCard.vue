@@ -12,7 +12,7 @@ import { useZekrScroll } from '@/features/azkar/composables/useZekrScroll'
 import { useZekrVibration } from '@/features/azkar/composables/useZekrVibration'
 
 import BottomSheet from '@/shared/ui/BottomSheet.vue'
-import ZekrImage from './ZekrImage.vue'
+import ZekrImage from '@/features/azkar/components/ZekrImage.vue'
 
 const props = defineProps({
   text: {

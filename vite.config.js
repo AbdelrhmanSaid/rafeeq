@@ -90,10 +90,6 @@ export default defineConfig(({ mode }) => {
       VitePWA({
         disable: native,
         registerType: 'prompt',
-        cleanupOutdatedCaches: true,
-        devOptions: {
-          enabled: false,
-        },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,ttf,woff,woff2}', QURAN_TEXT_PATH],
           // Not precached: screenshots, iOS splash images, and ~48 MB of Mushaf fonts the reader caches itself.

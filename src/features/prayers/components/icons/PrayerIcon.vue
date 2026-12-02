@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { prayerIcons } from './prayerIcons'
+import { prayerIcons } from '@/features/prayers/components/icons/prayerIcons'
 
 const props = defineProps({
   name: { type: String, required: true },

@@ -5,7 +5,7 @@ import { useThemeStore } from '@/app/stores/theme'
 import { toArabicNumerals } from '@/shared/utils/arabic'
 import { MIN_FONT_SCALE, MAX_FONT_SCALE, DEFAULT_FONT_SCALE, FONT_SCALE_STEP } from '@/shared/utils/css'
 import { IconRotate } from '@tabler/icons-vue'
-import SettingsSection from './SettingsSection.vue'
+import SettingsSection from '@/features/settings/components/SettingsSection.vue'
 
 const theme = useThemeStore()
 const { fontScale } = storeToRefs(theme)

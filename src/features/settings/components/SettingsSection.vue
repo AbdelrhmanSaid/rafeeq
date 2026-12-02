@@ -1,6 +1,6 @@
 <script setup>
 import { Comment, Text, computed, inject, useSlots } from 'vue'
-import { SETTINGS_PAGE_TITLE } from '../lib/sections'
+import { SETTINGS_PAGE_TITLE } from '@/features/settings/lib/sections'
 
 const props = defineProps({
   title: { type: String, default: '' },

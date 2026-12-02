@@ -1,6 +1,8 @@
 import { ref, computed, onScopeDispose } from 'vue'
 
-export function useAudioPlayer({ maxRetries = 3, retryDelay = 3000 } = {}) {
+export const MAX_RETRIES = 3
+
+export function useAudioPlayer({ maxRetries = MAX_RETRIES, retryDelay = 3000 } = {}) {
   const audio = new Audio()
 
   const src = ref(null)

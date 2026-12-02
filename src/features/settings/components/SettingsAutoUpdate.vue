@@ -1,7 +1,7 @@
 <script setup>
 import { storeToRefs } from 'pinia'
 import { useAppStore } from '@/app/stores/app'
-import SettingsToggle from './SettingsToggle.vue'
+import SettingsToggle from '@/features/settings/components/SettingsToggle.vue'
 
 const appStore = useAppStore()
 const { autoUpdateServiceWorker } = storeToRefs(appStore)

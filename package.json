@@ -8,7 +8,7 @@
     "build": "vite build && vite build --mode native && node scripts/build-app-update.js",
     "build:app": "vite build --mode native && cap sync android",
     "preview": "vite preview",
-    "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix",
+    "lint": "eslint . --fix",
     "format": "prettier --write src/ public/",
     "test": "vitest",
     "test:run": "vitest run",

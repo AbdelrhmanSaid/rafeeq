@@ -1,7 +1,7 @@
 <script setup>
 import tafseers from '@/features/quran/data/tafseers.js'
 import { useQuranStore } from '@/features/quran/store.js'
-import SettingsSection from './SettingsSection.vue'
+import SettingsSection from '@/features/settings/components/SettingsSection.vue'
 import SelectRow from '@/shared/ui/SelectRow.vue'
 
 const tafseerOptions = tafseers.map((tafseer) => ({ value: tafseer.identifier, label: tafseer.name }))

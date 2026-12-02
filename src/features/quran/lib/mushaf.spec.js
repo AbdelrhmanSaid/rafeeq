@@ -3,7 +3,6 @@ import {
   ayahIndex,
   clampPage,
   juzOfPage,
-  nextVerse,
   pageOfAyah,
   parseVerseKey,
   plainSurahName,
@@ -55,12 +54,6 @@ describe('mushaf', () => {
     expect(parseVerseKey('1:8')).toBe(null)
     expect(parseVerseKey('115:1')).toBe(null)
     expect(parseVerseKey('nope')).toBe(null)
-  })
-
-  it('steps on into the next surah', () => {
-    expect(nextVerse(1, 7)).toEqual({ surah: 2, ayah: 1 })
-    expect(nextVerse(2, 1)).toEqual({ surah: 2, ayah: 2 })
-    expect(nextVerse(114, 6)).toBe(null)
   })
 
   it('keeps page numbers inside the Mushaf', () => {

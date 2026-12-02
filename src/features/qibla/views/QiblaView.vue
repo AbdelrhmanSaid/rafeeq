@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { refDebounced, useNow, useScreenOrientation, useTimeoutFn } from '@vueuse/core'
 import {
@@ -128,7 +128,8 @@ const awaitingCompass = computed(() => isMobile.value && canRequestPermission.va
 
 // A phone that never sends a north-based reading would otherwise sit on a resting tape that looks live.
 const readingTimedOut = ref(false)
-useTimeoutFn(() => (readingTimedOut.value = true), 4000)
+const { start: waitForReading } = useTimeoutFn(() => (readingTimedOut.value = true), 4000, { immediate: false })
+watch(hasSupport, () => waitForReading())
 
 // A name, not an object, so a stream of readings doesn't count as a change.
 const problem = computed(() => {
@@ -138,7 +139,7 @@ const problem = computed(() => {
   if (compassIssue.value && !canRequestPermission.value) return 'unavailable'
   if (upright.value) return 'upright'
   if (!hasReading.value && hadReading.value) return 'paused'
-  if (!hasReading.value) return hasSupport.value && readingTimedOut.value ? 'no-reading' : null
+  if (!hasReading.value) return readingTimedOut.value ? 'no-reading' : null
   if (!isPortrait.value) return 'sideways'
   if (disturbed.value) return 'disturbed'
   if (needsCalibration.value) return 'calibrate'

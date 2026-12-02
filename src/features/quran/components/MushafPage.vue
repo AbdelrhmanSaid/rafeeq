@@ -140,7 +140,7 @@ const bannerStyles = reactive(new Map())
 
 async function centreBannerLabels(surahIds) {
   const pending = surahIds.filter((id) => !bannerStyles.has(id))
-  if (!pending.length || typeof document === 'undefined' || !document.fonts) return
+  if (!pending.length || !document.fonts) return
   const titleFont = "100px 'Surah Names'"
   const medallionFont = "700 100px 'Thmanyah Sans'"
   try {

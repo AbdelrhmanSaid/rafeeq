@@ -2,6 +2,7 @@ import { watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { toArabicNumerals } from '@/shared/utils/arabic'
 import { useRadioStore } from '@/features/radio/store'
+import { MAX_RETRIES } from '@/features/radio/composables/useAudioPlayer'
 
 export function useRadioNotifications() {
   const radio = useRadioStore()
@@ -10,7 +11,7 @@ export function useRadioNotifications() {
     () => radio.retryCount,
     (count) => {
       if (count > 0) {
-        toast.info(`تعذر تشغيل الإذاعة، جارٍ إعادة الاتصال... (${toArabicNumerals(count)}/٣)`)
+        toast.info(`تعذر تشغيل الإذاعة، جارٍ إعادة الاتصال... (${toArabicNumerals(`${count}/${MAX_RETRIES}`)})`)
       }
     },
   )

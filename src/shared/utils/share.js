@@ -1,5 +1,5 @@
 import { toast } from 'vue-sonner'
-import { isNativeApp, publicUrl } from '@/shared/utils/platform'
+import { isNativeApp, pageUrl } from '@/shared/utils/platform'
 
 // The Android WebView has no navigator.share, so the app opens the system share sheet natively.
 export const canShare = () => isNativeApp || typeof navigator.share === 'function'
@@ -21,8 +21,7 @@ export async function sharePage(title) {
   const data = {
     title,
     text: title,
-    // In the app the address is https://localhost/…, which means nothing to whoever receives it.
-    url: isNativeApp ? publicUrl() : window.location.href,
+    url: pageUrl(),
   }
 
   if (canShare()) {

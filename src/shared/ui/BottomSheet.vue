@@ -25,7 +25,7 @@ const isPhone = useIsMobile()
 
 const close = () => emit('close')
 
-const bodyLock = useScrollLock(typeof document !== 'undefined' ? document.body : null)
+const bodyLock = useScrollLock(document.body)
 let returnFocus = null
 let untrack = null
 

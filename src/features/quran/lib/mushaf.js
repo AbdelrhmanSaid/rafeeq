@@ -63,11 +63,6 @@ const lastOpeningOnPage = new Map(surahs.map((_, i) => [surahStartPage(i + 1), i
 // A page belongs to the last surah opening on it, even if the previous one ends at its top (293 is al-Kahf's).
 export const readingSurahOfPage = (page) => lastOpeningOnPage.get(page) ?? surahOfPage(page)
 
-export const nextVerse = (surah, ayah) => {
-  if (ayah < surahs[surah - 1].numberOfAyahs) return { surah, ayah: ayah + 1 }
-  return surah < surahs.length ? { surah: surah + 1, ayah: 1 } : null
-}
-
 // "٧ آيات", "١١٠ آية": Arabic counts ending in 3–10 take the plural, the rest the singular.
 export const formatAyahCount = (count) => {
   const lastTwo = count % 100

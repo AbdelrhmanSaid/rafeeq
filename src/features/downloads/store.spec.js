@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useDownloadStore } from './store'
 import { mushafDownloads } from '@/features/quran/lib/mushafStorage'
@@ -59,6 +59,8 @@ vi.mock('@/features/quran/lib/mushafStorage', async () => {
 })
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 5))
+// For tests that wait on the store's own sleep: a real 5ms wait can end before it on a busy machine.
+const tick = () => vi.advanceTimersByTimeAsync(5)
 
 describe('download store', () => {
   let store
@@ -72,6 +74,10 @@ describe('download store', () => {
     setActivePinia(createPinia())
     store = useDownloadStore()
     ;[fatiha, baqarah] = store.allAssets
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('stops the surah downloading on cancel, without recording or keeping it', async () => {
@@ -108,12 +114,13 @@ describe('download store', () => {
   })
 
   it('pausing stops the current item, keeps it first in the queue and resumes it', async () => {
+    vi.useFakeTimers()
     store.queueAsset(fatiha)
     store.queueAsset(baqarah)
-    await flush()
+    await tick()
 
     store.pauseDownloads()
-    await flush()
+    await tick()
 
     expect(store.isDownloading).toBe(false)
     expect(store.currentItem).toBeNull()
@@ -121,10 +128,10 @@ describe('download store', () => {
     expect(mushafDownloads.discard).not.toHaveBeenCalled()
 
     store.resumeDownloads()
-    await flush()
+    await tick()
     expect(store.currentItem?.id).toBe(fatiha.id)
     mushafDownloads.running.at(-1).finish()
-    await flush()
+    await tick()
     expect(store.isDownloaded(fatiha)).toBe(true)
     expect(store.currentItem?.id).toBe(baqarah.id)
   })
@@ -142,21 +149,23 @@ describe('download store', () => {
   })
 
   it('clears the current item while offline, and keeps a dropped item queued without counting a try', async () => {
+    vi.useFakeTimers()
     store.queueAsset(fatiha)
-    await flush()
+    await tick()
 
     online.value = false
     mushafDownloads.running[0].fail(new TypeError('Failed to fetch'))
-    await flush()
+    await tick()
 
     expect(store.currentItem).toBeNull()
     expect(store.downloadQueue.map((a) => a.id)).toEqual([fatiha.id])
     expect(toast.error).not.toHaveBeenCalled()
 
     online.value = true
-    await new Promise((resolve) => setTimeout(resolve, 20))
+    await tick()
+    expect(mushafDownloads.running).toHaveLength(2)
     mushafDownloads.running.at(-1).finish()
-    await flush()
+    await tick()
     expect(store.isDownloaded(fatiha)).toBe(true)
     expect(store.isDownloading).toBe(false)
   })

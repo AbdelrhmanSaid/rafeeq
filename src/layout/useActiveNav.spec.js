@@ -4,7 +4,7 @@ import { isNavGroupActive } from './useActiveNav'
 describe('isNavGroupActive', () => {
   it('matches a section and its detail routes', () => {
     expect(isNavGroupActive('quran', 'quran')).toBe(true)
-    expect(isNavGroupActive('quran', 'quran-surah')).toBe(true)
+    expect(isNavGroupActive('quran', 'quran-page')).toBe(true)
     expect(isNavGroupActive('radio', 'radio-station')).toBe(true)
     expect(isNavGroupActive('azkar', 'azkar-category')).toBe(true)
   })

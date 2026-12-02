@@ -14,6 +14,8 @@ beforeEach(() => {
 afterEach(() => {
   localStorage.clear()
   vi.clearAllMocks()
+  vi.unstubAllGlobals()
+  vi.useRealTimers()
 })
 
 describe('prayers store detect', () => {
@@ -37,5 +39,26 @@ describe('prayers store detect', () => {
 
     setActivePinia(createPinia())
     expect(usePrayersStore().latitude).toBe(21.422512)
+  })
+
+  it('stops detecting when a fix never comes', async () => {
+    vi.useFakeTimers()
+    const { getCurrentPosition: browserPosition } = await vi.importActual('@/shared/utils/geolocation')
+    getCurrentPosition.mockImplementation(browserPosition)
+    // Like a browser, it waits forever unless given a timeout.
+    vi.stubGlobal('navigator', {
+      geolocation: {
+        getCurrentPosition: (_, reject, { timeout = Infinity } = {}) => {
+          if (Number.isFinite(timeout)) setTimeout(() => reject({ code: 3 }), timeout)
+        },
+      },
+    })
+    const store = usePrayersStore()
+
+    const detecting = store.detect()
+    await vi.advanceTimersByTimeAsync(60000)
+
+    expect(store.isDetecting).toBe(false)
+    expect(await detecting).toEqual({ ok: false, code: 3 })
   })
 })

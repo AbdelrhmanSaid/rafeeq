@@ -1,12 +1,10 @@
 export const NISAB = {
-  money: 2156.25, // EGP fallback
   gold: 85, // g
   silver: 595, // g
   cows: 30,
   sheep: 40,
   camels: 5,
   crops: 653, // kg (5 wasq)
-  business: 2156.25,
 }
 
 const ZAKAT_RATE = 0.025
@@ -20,13 +18,13 @@ function dueAbove(amount, nisab, rate = ZAKAT_RATE) {
   return value < nisab ? 0 : value * rate
 }
 
-export function goldPriceNisab(goldPrice, fallback) {
+export function goldPriceNisab(goldPrice) {
   const price = parseFloat(goldPrice)
-  return price && price > 0 ? price * NISAB.gold : fallback
+  return price > 0 ? price * NISAB.gold : 0
 }
 
+// Trade goods are valued in money, so the same rule covers both.
 export const moneyZakat = (amount, nisab) => dueAbove(amount, nisab)
-export const businessZakat = (amount, nisab) => dueAbove(amount, nisab)
 export const goldZakat = (weight) => dueAbove(weight, NISAB.gold)
 export const silverZakat = (weight) => dueAbove(weight, NISAB.silver)
 export const cropsZakat = (amount) => dueAbove(amount, NISAB.crops, CROPS_RATE)

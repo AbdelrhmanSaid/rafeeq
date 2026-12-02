@@ -10,7 +10,6 @@ import QuranPlayerPill from '@/features/quran/components/QuranPlayerPill.vue'
 import AyahActionSheet from '@/features/quran/components/AyahActionSheet.vue'
 import TafseerSheet from '@/features/quran/components/TafseerSheet.vue'
 import { useQuranStore } from '@/features/quran/store'
-import surahs from '@/features/quran/data/surahs.js'
 import { useQuranBookmarks } from '@/features/quran/composables/useQuranBookmarks'
 import { useMushafRecitation } from '@/features/quran/composables/useMushafRecitation'
 import { useReaderBackground } from '@/features/quran/composables/useReaderBackground'
@@ -20,12 +19,12 @@ import {
   PAGE_COUNT,
   ayahIndex,
   clampPage,
-  nextVerse,
   pageOfAyah,
   parseVerseKey,
   plainSurahName,
   readingSurahOfPage,
   surahName,
+  verseAt,
   verseKey,
 } from '@/features/quran/lib/mushaf'
 import { chrome, useImmersiveChrome } from '@/layout/chrome'
@@ -244,10 +243,8 @@ onBeforeUnmount(() => {
   cancelTurn?.()
 })
 
-const sheetOpen = computed(() => Boolean(selected.value || tafseerAyah.value))
-
 useEventListener(window, 'keydown', (event) => {
-  if (sheetOpen.value || document.querySelector('.sheet-root') || event.target.closest?.('input, textarea')) return
+  if (document.querySelector('.sheet-root') || event.target.closest?.('input, textarea')) return
   if (event.key === 'ArrowLeft') turnBy(1)
   else if (event.key === 'ArrowRight') turnBy(-1)
   else return
@@ -306,19 +303,14 @@ function openTafseer(ayah) {
   tafseerAyah.value = { ...ayah, number: ayahIndex(ayah.surah, ayah.ayah), numberInSurah: ayah.ayah }
 }
 
-const previousVerse = ({ surah, ayah }) => {
-  if (ayah > 1) return { surah, ayah: ayah - 1 }
-  return surah > 1 ? { surah: surah - 1, ayah: surahs[surah - 2].numberOfAyahs } : null
-}
-
 let tafseerStep = 0
 watch(tafseerAyah, (ayah) => !ayah && tafseerStep++)
 
 async function stepTafseer(delta) {
   const step = ++tafseerStep
-  const from = tafseerAyah.value
-  const to = delta > 0 ? nextVerse(from.surah, from.ayah) : previousVerse(from)
-  if (!to) return
+  const index = tafseerAyah.value.number + delta
+  if (index < 1 || index > AYAH_COUNT) return
+  const to = verseAt(index)
   const key = verseKey(to.surah, to.ayah)
   try {
     const { data } = await loadPage(pageOfAyah(to.surah, to.ayah))

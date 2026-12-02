@@ -8,19 +8,16 @@ const deferredPrompt = ref(null)
 // iOS Safari exposes standalone mode only through navigator.standalone.
 const isDisplayModeStandalone = useMediaQuery('(display-mode: standalone)')
 
-const isStandalone = () =>
-  isDisplayModeStandalone.value || (typeof window !== 'undefined' && window.navigator.standalone === true)
+const isStandalone = () => isDisplayModeStandalone.value || window.navigator.standalone === true
 
-if (typeof window !== 'undefined') {
-  window.addEventListener('beforeinstallprompt', (event) => {
-    event.preventDefault()
-    deferredPrompt.value = event
-  })
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault()
+  deferredPrompt.value = event
+})
 
-  window.addEventListener('appinstalled', () => {
-    deferredPrompt.value = null
-  })
-}
+window.addEventListener('appinstalled', () => {
+  deferredPrompt.value = null
+})
 
 export function useInstallPrompt() {
   const dismissed = useLocalStorage(STORAGE_KEYS.installPromptDismissed, false)

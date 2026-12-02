@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { ref } from 'vue'
 import { toast } from 'vue-sonner'
 import SettingsImportExport from './SettingsImportExport.vue'
-import { serializeSettingsBackup } from '../lib/backup.js'
+import { serializeSettingsBackup } from '@/features/settings/lib/backup.js'
 import { STORAGE_KEYS } from '@/shared/constants/storageKeys'
 
 vi.mock('vue-sonner', () => ({ toast: { error: vi.fn(), success: vi.fn(), dismiss: vi.fn() } }))

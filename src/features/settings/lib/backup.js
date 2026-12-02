@@ -10,41 +10,26 @@ function isManagedStorageKey(key) {
   return MANAGED_KEYS.has(key) || DYNAMIC_KEY_PREFIXES.some((prefix) => key.startsWith(prefix))
 }
 
-export function listSettingsStorageKeys(storage = localStorage) {
-  return Array.from({ length: storage.length }, (_, index) => storage.key(index))
+export function listSettingsStorageKeys() {
+  return Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index))
     .filter(Boolean)
     .filter(isManagedStorageKey)
     .sort()
 }
 
-function createSettingsBackup(storage = localStorage) {
-  const settings = {}
-
-  for (const key of listSettingsStorageKeys(storage)) {
-    const value = storage.getItem(key)
-    if (value !== null) settings[key] = value
-  }
-
-  return {
+export function serializeSettingsBackup() {
+  const backup = {
     app: SETTINGS_BACKUP_APP,
     version: SETTINGS_BACKUP_VERSION,
     exportedAt: new Date().toISOString(),
-    settings,
+    settings: Object.fromEntries(listSettingsStorageKeys().map((key) => [key, localStorage.getItem(key)])),
   }
-}
 
-export function serializeSettingsBackup(storage = localStorage) {
-  return `${JSON.stringify(createSettingsBackup(storage), null, 2)}\n`
+  return `${JSON.stringify(backup, null, 2)}\n`
 }
 
 export function parseSettingsBackup(fileContents) {
-  let backup
-
-  try {
-    backup = JSON.parse(fileContents)
-  } catch {
-    throw new Error('INVALID_JSON')
-  }
+  const backup = JSON.parse(fileContents)
 
   if (
     backup?.app !== SETTINGS_BACKUP_APP ||
@@ -65,15 +50,15 @@ export function parseSettingsBackup(fileContents) {
   return entries
 }
 
-export function restoreSettingsBackup(fileContents, storage = localStorage) {
+export function restoreSettingsBackup(fileContents) {
   const entries = parseSettingsBackup(fileContents)
 
-  for (const key of listSettingsStorageKeys(storage)) {
-    storage.removeItem(key)
+  for (const key of listSettingsStorageKeys()) {
+    localStorage.removeItem(key)
   }
 
   for (const [key, value] of entries) {
-    storage.setItem(key, value)
+    localStorage.setItem(key, value)
   }
 
   return { importedCount: entries.length }

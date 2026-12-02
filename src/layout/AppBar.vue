@@ -13,13 +13,10 @@ const bar = useTemplateRef('bar')
 
 const { parent, goBack } = useBackNavigation()
 
-const hasLargeTitle = computed(() => Boolean(pageHeader.title && pageHeader.el))
-const title = computed(() => pageHeader.title || route.meta.title || '')
-
 const scrolled = ref(false)
 const largeTitleHidden = ref(false)
 // Only takes over from a large title scrolled under the bar.
-const showTitle = computed(() => Boolean(title.value) && hasLargeTitle.value && largeTitleHidden.value)
+const showTitle = computed(() => Boolean(pageHeader.title && pageHeader.el) && largeTitleHidden.value)
 
 let frame = 0
 
@@ -65,7 +62,7 @@ watch(
       </div>
 
       <div class="app-bar__title" :class="{ 'is-visible': showTitle }" :aria-hidden="!showTitle">
-        {{ title }}
+        {{ pageHeader.title }}
       </div>
 
       <div class="app-bar__slot app-bar__slot--end">

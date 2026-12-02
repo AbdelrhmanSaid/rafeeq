@@ -2,14 +2,14 @@
 import { ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { IconArrowBackUp, IconFileExport, IconFileImport } from '@tabler/icons-vue'
-import SettingsSection from './SettingsSection.vue'
+import SettingsSection from '@/features/settings/components/SettingsSection.vue'
 import BottomSheet from '@/shared/ui/BottomSheet.vue'
 import {
   listSettingsStorageKeys,
   parseSettingsBackup,
   restoreSettingsBackup,
   serializeSettingsBackup,
-} from '../lib/backup.js'
+} from '@/features/settings/lib/backup.js'
 import { countLabel } from '@/shared/utils/countLabel'
 import { saveTextFile } from '@/shared/utils/saveFile'
 

@@ -2,8 +2,8 @@
 import readerBackgrounds from '@/features/quran/data/readerBackgrounds.js'
 import { useQuranStore } from '@/features/quran/store.js'
 import { themeOf } from '@/shared/constants/themes'
-import SettingsSection from './SettingsSection.vue'
-import SettingsSwatches from './SettingsSwatches.vue'
+import SettingsSection from '@/features/settings/components/SettingsSection.vue'
+import SettingsSwatches from '@/features/settings/components/SettingsSwatches.vue'
 
 const quranStore = useQuranStore()
 

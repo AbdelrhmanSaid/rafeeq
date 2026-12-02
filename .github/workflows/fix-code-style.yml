@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           # A pull request's branch, not its detached merge commit, so the fix can be pushed.
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
           ref: ${{ github.head_ref }}
 
       - name: Setup Bun
@@ -34,6 +35,8 @@ jobs:
         run: bun run format
 
       - name: Commit Changes
+        # A fork's pull request gets a read-only token, so the fix can't be pushed there.
+        if: ${{ !github.event.pull_request.head.repo.fork }}
         uses: stefanzweifel/git-auto-commit-action@v7
         with:
           commit_message: fix code style

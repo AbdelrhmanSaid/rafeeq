@@ -53,6 +53,7 @@ export function useAyahSearch(search, shown = ref(PAGE_SIZE)) {
 
   const exactCount = computed(() => found.value?.exact.length ?? 0)
   const closeCount = computed(() => found.value?.close.length ?? 0)
+  const total = computed(() => exactCount.value + closeCount.value)
   const exact = computed(() => (found.value?.exact ?? []).slice(0, shown.value).map((position) => row(position, false)))
   const close = computed(() =>
     (found.value?.close ?? [])
@@ -67,8 +68,8 @@ export function useAyahSearch(search, shown = ref(PAGE_SIZE)) {
     close,
     exactCount,
     closeCount,
-    total: computed(() => exactCount.value + closeCount.value),
-    hasMore: computed(() => exactCount.value + closeCount.value > shown.value),
+    total,
+    hasMore: computed(() => total.value > shown.value),
     showMore: () => (shown.value += PAGE_SIZE),
   }
 }

@@ -14,7 +14,6 @@ import {
   goldZakat,
   silverZakat,
   cropsZakat,
-  businessZakat,
   livestockZakat,
   formatLivestockDue,
 } from '@/features/zakat/lib/zakat'
@@ -31,8 +30,7 @@ const livestockCamels = ref('')
 const cropsAmount = ref('')
 const businessAmount = ref('')
 
-const moneyNisab = computed(() => goldPriceNisab(goldPrice.value, NISAB.money))
-const businessNisab = computed(() => goldPriceNisab(goldPrice.value, NISAB.business))
+const goldNisab = computed(() => goldPriceNisab(goldPrice.value))
 
 const livestockResult = computed(() =>
   livestockZakat({ cows: livestockCows.value, sheep: livestockSheep.value, camels: livestockCamels.value }),
@@ -61,19 +59,20 @@ const statusOf = (reached) => (reached ? 'reached' : 'below')
 const nisabStatus = (amount, nisab) => (hasValue(amount) ? statusOf(parseFloat(amount) >= nisab) : null)
 
 // Money and trade are judged against a nisab priced in gold, so there is nothing to show until that price is in.
-const goldPricedResult = (amount, nisab, due) => {
-  const priced = hasValue(goldPrice.value)
+const goldPricedResult = (amount) => {
+  const nisab = goldNisab.value
+  if (!nisab) return { value: '—', hint: '٢٫٥٪ · أدخل سعر الذهب لمعرفة النصاب', status: null }
   return {
-    value: priced ? money(due) : '—',
-    hint: priced ? `٢٫٥٪ · النصاب ${money(nisab)}` : '٢٫٥٪ · أدخل سعر الذهب لمعرفة النصاب',
-    status: priced ? nisabStatus(amount, nisab) : null,
+    value: money(moneyZakat(amount, nisab)),
+    hint: `٢٫٥٪ · النصاب ${money(nisab)}`,
+    status: nisabStatus(amount, nisab),
   }
 }
 
 const results = computed(() => {
   const crops = cropsZakat(cropsAmount.value)
   return {
-    money: goldPricedResult(moneyAmount.value, moneyNisab.value, moneyZakat(moneyAmount.value, moneyNisab.value)),
+    money: goldPricedResult(moneyAmount.value),
     gold: {
       value: `${formatNumber(goldZakat(goldWeight.value))} جرام`,
       hint: `٢٫٥٪ · النصاب ${toArabicNumerals(NISAB.gold)} جرام`,
@@ -95,11 +94,7 @@ const results = computed(() => {
       hint: `٥٪ للمروية · ١٠٪ للمطرية · النصاب ${toArabicNumerals(NISAB.crops)} كجم`,
       status: nisabStatus(cropsAmount.value, NISAB.crops),
     },
-    business: goldPricedResult(
-      businessAmount.value,
-      businessNisab.value,
-      businessZakat(businessAmount.value, businessNisab.value),
-    ),
+    business: goldPricedResult(businessAmount.value),
   }
 })
 

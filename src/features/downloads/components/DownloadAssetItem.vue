@@ -22,7 +22,7 @@ const STATUS_LABELS = {
   queued: 'في الانتظار',
 }
 
-const actionLabel = computed(() => `${ACTION_LABELS[props.asset.status] ?? 'تحميل'} ${props.asset.name}`)
+const actionLabel = computed(() => `${ACTION_LABELS[props.asset.status]} ${props.asset.name}`)
 const disabled = computed(
   () => props.asset.status === 'downloading' || (!props.online && props.asset.status === 'not-downloaded'),
 )

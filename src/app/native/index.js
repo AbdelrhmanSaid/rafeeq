@@ -2,7 +2,7 @@ import { App } from '@capacitor/app'
 import { Capacitor, registerPlugin, SystemBars, SystemBarsStyle, SystemBarType } from '@capacitor/core'
 import { SplashScreen } from '@capacitor/splash-screen'
 import { toRgbValue } from '@/shared/utils/css'
-import { startLiveUpdates } from './liveUpdate'
+import { startLiveUpdates } from '@/app/native/liveUpdate'
 
 const APP_LINK_HOST = 'rafeeq.me'
 

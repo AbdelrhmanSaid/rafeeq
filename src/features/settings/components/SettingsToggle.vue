@@ -1,6 +1,6 @@
 <script setup>
 import { useId } from 'vue'
-import SettingsSection from './SettingsSection.vue'
+import SettingsSection from '@/features/settings/components/SettingsSection.vue'
 
 defineProps({
   title: { type: String, required: true },
