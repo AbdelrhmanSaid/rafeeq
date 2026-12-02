@@ -1,0 +1,19 @@
+{
+  "appId": "me.rafeeq.twa",
+  "appName": "رفيق",
+  "webDir": "dist-app",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
+    },
+    "SplashScreen": {
+      "launchAutoHide": false
+    },
+    "LiveUpdate": {
+      "readyTimeout": 10000,
+      "autoDeleteBundles": true,
+      "autoBlockRolledBackBundles": true
+    }
+  }
+}

@@ -1,0 +1,2 @@
+/app-update/*
+  Access-Control-Allow-Origin: *

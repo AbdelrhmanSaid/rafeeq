@@ -11,6 +11,7 @@ import {
   serializeSettingsBackup,
 } from '../lib/backup.js'
 import { countLabel } from '@/shared/utils/countLabel'
+import { saveTextFile } from '@/shared/utils/saveFile'
 
 const ITEM_FORMS = { one: 'عنصر واحد', two: 'عنصرين', few: 'عناصر', many: 'عنصرًا', other: 'عنصر' }
 
@@ -18,16 +19,15 @@ const fileInput = ref(null)
 const isImporting = ref(false)
 const pending = ref(null)
 
-function exportSettings() {
-  const blob = new Blob([serializeSettingsBackup()], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-
-  link.href = url
-  link.download = `rafeeq-settings-${new Date().toLocaleDateString('en-CA')}.json`
-  link.click()
-
-  window.setTimeout(() => URL.revokeObjectURL(url), 0)
+async function exportSettings() {
+  const fileName = `rafeeq-settings-${new Date().toLocaleDateString('en-CA')}.json`
+  try {
+    await saveTextFile(serializeSettingsBackup(), fileName, 'application/json')
+  } catch (error) {
+    // Dismissing the app's share sheet isn't an error.
+    if (error?.name !== 'AbortError') toast.error('حدث خطأ أثناء تصدير الإعدادات')
+    return
+  }
   toast.success(`تم تصدير ${countLabel(listSettingsStorageKeys().length, ITEM_FORMS)}`)
 }
 

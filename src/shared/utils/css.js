@@ -56,7 +56,7 @@ function normalizeColor(value) {
   return null
 }
 
-function toRgbValue(color) {
+export function toRgbValue(color) {
   const probe = document.createElement('div')
   probe.style.color = color
   document.body.appendChild(probe)

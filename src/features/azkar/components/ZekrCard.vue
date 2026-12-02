@@ -5,6 +5,8 @@ import { IconDownload, IconShare3, IconCopy, IconRestore } from '@tabler/icons-v
 import { exportComponent } from '@/features/azkar/lib/exportImage'
 import { toast } from 'vue-sonner'
 import { toArabicNumerals } from '@/shared/utils/arabic'
+import { canShare, share } from '@/shared/utils/share'
+import { isNativeApp } from '@/shared/utils/platform'
 import { useIsMobile } from '@/shared/composables/useIsMobile'
 import { useZekrScroll } from '@/features/azkar/composables/useZekrScroll'
 import { useZekrVibration } from '@/features/azkar/composables/useZekrVibration'
@@ -101,18 +103,19 @@ const exportAsImage = () => {
     },
     {
       loading: 'جاري التصدير...',
-      success: 'تم تصدير الصورة بنجاح',
+      // The app has no downloads to show it in, so it says where the image went.
+      success: isNativeApp ? 'تم حفظ الصورة في المعرض' : 'تم تصدير الصورة بنجاح',
       error: 'حدث خطأ أثناء تصدير الصورة',
     },
   )
 }
 
 const shareZekr = async () => {
-  if (!navigator.share) return copyZekr()
+  if (!canShare()) return copyZekr()
 
   showActions.value = false
   try {
-    await navigator.share({ title: 'رفيق', text: props.text })
+    await share({ title: 'رفيق', text: props.text })
     toast.success('تم مشاركة الذكر بنجاح')
   } catch (e) {
     if (e?.name !== 'AbortError') toast.error('حدث خطأ أثناء مشاركة الذكر')

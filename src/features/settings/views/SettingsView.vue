@@ -28,6 +28,7 @@ import SettingsZekrMoveNext from '../components/SettingsZekrMoveNext.vue'
 import SettingsZekrProgress from '../components/SettingsZekrProgress.vue'
 import SettingsZekrLeaveConfirmation from '../components/SettingsZekrLeaveConfirmation.vue'
 import SettingsZekrVibration from '../components/SettingsZekrVibration.vue'
+import { isNativeApp } from '@/shared/utils/platform'
 
 const tabs = [
   {
@@ -58,7 +59,8 @@ const tabs = [
     id: 'app',
     label: SETTINGS_SECTION_LABELS.app,
     icon: IconDeviceMobile,
-    sections: [SettingsAutoUpdate, SettingsImportExport],
+    // The app updates itself through live updates, not the service worker this setting controls.
+    sections: isNativeApp ? [SettingsImportExport] : [SettingsAutoUpdate, SettingsImportExport],
   },
   {
     id: 'downloads',
@@ -66,8 +68,10 @@ const tabs = [
     icon: IconCloudDownload,
     sections: [SettingsDownloadAssets],
     ungrouped: true,
+    // The app ships the Mushaf and the Azkar with it, so there's nothing to download.
+    webOnly: true,
   },
-]
+].filter((tab) => !(isNativeApp && tab.webOnly))
 
 const route = useRoute()
 const activeTab = computed(() => tabs.find((tab) => tab.id === route.params.tab) ?? null)

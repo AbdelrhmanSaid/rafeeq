@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { toast } from 'vue-sonner'
 import { IconPlayerPlay, IconBook2, IconCopy, IconShare3, IconBookmarkOff, IconCheck } from '@tabler/icons-vue'
 import { toArabicNumerals } from '@/shared/utils/arabic'
+import { canShare, share as openShareSheet } from '@/shared/utils/share'
 import { BOOKMARK_COLORS } from '@/features/quran/composables/useQuranBookmarks'
 import BottomSheet from '@/shared/ui/BottomSheet.vue'
 
@@ -37,7 +38,7 @@ const copy = () => {
 const share = async () => {
   const text = shareText.value
   emit('close')
-  if (!navigator.share) {
+  if (!canShare()) {
     toast.promise(() => navigator.clipboard.writeText(text), {
       success: 'تم نسخ الآية للمشاركة',
       error: 'حدث خطأ أثناء مشاركة الآية',
@@ -45,7 +46,7 @@ const share = async () => {
     return
   }
   try {
-    await navigator.share({ title: 'رفيق', text })
+    await openShareSheet({ title: 'رفيق', text })
   } catch (error) {
     if (error?.name !== 'AbortError') toast.error('حدث خطأ أثناء مشاركة الآية')
   }

@@ -2,16 +2,21 @@ import { computed, reactive } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import surahs from '@/features/quran/data/surahs.js'
 import { pageDataUrl, pageFontUrl, surahPages } from '@/features/quran/lib/mushaf'
+import { isNativeApp } from '@/shared/utils/platform'
 
 // Layout and font share one cache so a stored page always opens offline; rename it only if the files change.
 const CACHE_NAME = 'mushaf-v2'
 // Migration for existing users: mushaf-v1 held V2 fonts and layouts that don't match V4, so it's deleted on start.
 const OLD_CACHES = ['mushaf-v1']
 
-const hasCacheStorage = () => typeof caches !== 'undefined'
+// The Android app packs every page with it, so nothing is downloaded or copied into the cache there.
+const packaged = isNativeApp
+const PAGE_COUNT = 604
+
+const hasCacheStorage = () => !packaged && typeof caches !== 'undefined'
 const openCache = () => (hasCacheStorage() ? caches.open(CACHE_NAME).catch(() => null) : Promise.resolve(null))
 
-export const storedPages = reactive(new Set())
+export const storedPages = reactive(new Set(packaged ? Array.from({ length: PAGE_COUNT }, (_, i) => i + 1) : []))
 
 let scanned = null
 
@@ -22,7 +27,7 @@ export function scanStoredPages() {
     if (!cache) return
     const urls = new Set((await cache.keys()).map((request) => request.url))
     const absolute = (url) => new URL(url, location.origin).href
-    for (let page = 1; page <= 604; page++) {
+    for (let page = 1; page <= PAGE_COUNT; page++) {
       if (urls.has(absolute(pageDataUrl(page))) && urls.has(absolute(pageFontUrl(page)))) storedPages.add(page)
     }
     recordReadSurahs(storedPages)
@@ -59,6 +64,7 @@ async function fetchStored(url, check, signal) {
   const buffer = await response.arrayBuffer()
   const value = check(buffer)
   signal?.throwIfAborted()
+  if (packaged) return { value, saved: true }
   const saved = cache
     ? await cache.put(url, new Response(buffer, { headers: response.headers })).then(
         () => true,
@@ -88,7 +94,7 @@ export function loadPage(page) {
         await cache?.delete(pageFontUrl(page))
         throw error
       }
-      if (data.saved && font.saved) {
+      if (data.saved && font.saved && !packaged) {
         storedPages.add(page)
         recordReadSurahs([page])
       }
@@ -167,9 +173,9 @@ function recordReadSurahs(pages) {
 }
 
 const isSurahDownloaded = (surah) =>
-  downloadedSet.value.has(surah) && surahPages(surah).every((page) => storedPages.has(page))
+  packaged || (downloadedSet.value.has(surah) && surahPages(surah).every((page) => storedPages.has(page)))
 
-export const hasMushafDownloads = () => downloaded.value.length > 0
+export const hasMushafDownloads = () => !packaged && downloaded.value.length > 0
 
 export const mushafDownloads = {
   missing: () => downloaded.value.filter((surah) => !isSurahDownloaded(surah)),

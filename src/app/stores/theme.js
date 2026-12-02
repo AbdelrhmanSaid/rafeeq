@@ -14,6 +14,12 @@ import {
 import { STORAGE_KEYS } from '@/shared/constants/storageKeys'
 import { SYSTEM_THEME, paperOf, themeOf } from '@/shared/constants/themes'
 
+// Inline, not isNativeApp, so the web build drops the native chunk entirely.
+const setSystemBarsTheme =
+  import.meta.env.MODE === 'native'
+    ? (mode) => import('@/app/native').then((native) => native.setSystemBarsTheme(mode))
+    : null
+
 export const useThemeStore = defineStore('theme', () => {
   // Holds a look from THEMES; 'light', 'dark' and 'system' are the values saved before paper and black.
   const mode = useLocalStorage(STORAGE_KEYS.themeMode, SYSTEM_THEME)
@@ -91,7 +97,10 @@ export const useThemeStore = defineStore('theme', () => {
 
     // Read here, not in the callback, so a change of the phone's theme re-syncs the bar even with a manual app theme.
     const systemMode = prefersDark.value ? 'dark' : 'light'
-    nextTick(() => syncMetaThemeColor({ systemMode }))
+    nextTick(() => {
+      syncMetaThemeColor({ systemMode })
+      setSystemBarsTheme?.(document.body.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light')
+    })
   })
 
   watchEffect(() => {

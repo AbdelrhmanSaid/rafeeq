@@ -13,6 +13,7 @@ import { useAppStore } from '@/app/stores/app'
 import { useRadioNotifications } from '@/features/radio/composables/useRadioNotifications'
 import { registerSW } from 'virtual:pwa-register'
 import { hasMushafDownloads } from '@/features/quran/lib/mushafStorage'
+import { isNativeApp } from '@/shared/utils/platform'
 
 const themeStore = useThemeStore()
 const appStore = useAppStore()
@@ -41,24 +42,27 @@ onMounted(() => {
   import('@/features/downloads/store').then(({ useDownloadStore }) => useDownloadStore()).catch(() => {})
 })
 
-const updateSW = registerSW({
-  onNeedRefresh() {
-    if (isEmbedRoute.value || appStore.autoUpdateServiceWorker) {
-      if (hasReloadedForUpdate) return
-      hasReloadedForUpdate = true
-      updateSW(true)
-      return
-    }
+// The app has no service worker: live updates replace this prompt (src/app/native/liveUpdate.js).
+const updateSW = isNativeApp
+  ? null
+  : registerSW({
+      onNeedRefresh() {
+        if (isEmbedRoute.value || appStore.autoUpdateServiceWorker) {
+          if (hasReloadedForUpdate) return
+          hasReloadedForUpdate = true
+          updateSW(true)
+          return
+        }
 
-    toast('يتوفر تحديث جديد للتطبيق.', {
-      action: {
-        label: 'تحديث الآن',
-        onClick: () => updateSW(true),
+        toast('يتوفر تحديث جديد للتطبيق.', {
+          action: {
+            label: 'تحديث الآن',
+            onClick: () => updateSW(true),
+          },
+          duration: Infinity,
+        })
       },
-      duration: Infinity,
     })
-  },
-})
 </script>
 
 <template>

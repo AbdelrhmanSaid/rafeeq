@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The web manifest's background_color, behind the splash icon. -->
+    <color name="splash_background">#F2EBE2</color>
+</resources>

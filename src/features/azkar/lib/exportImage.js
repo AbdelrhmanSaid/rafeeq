@@ -1,4 +1,5 @@
 import { createApp, nextTick } from 'vue'
+import { saveImage } from '@/shared/utils/saveFile'
 
 // iOS Safari can return a blank canvas above ~16.7M pixels.
 const MAX_CANVAS_AREA = 16000000
@@ -85,12 +86,7 @@ export async function exportComponent(component, props, filePrefix, { expectedWi
 
     if (isCanvasBlank(canvas)) throw new Error('Export produced a blank image')
 
-    const link = document.createElement('a')
-    link.download = `${filePrefix}-${Date.now()}.png`
-    link.href = canvas.toDataURL('image/png')
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
+    await saveImage(canvas.toDataURL('image/png'), `${filePrefix}-${Date.now()}.png`)
 
     return true
   } catch (error) {

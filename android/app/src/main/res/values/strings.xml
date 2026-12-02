@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">رفيق</string>
+    <string name="title_activity_main">رفيق</string>
+    <string name="package_name">me.rafeeq.twa</string>
+    <string name="custom_url_scheme">me.rafeeq.twa</string>
+
+    <!-- Launcher shortcuts: the same four as the web manifest's. -->
+    <string name="shortcut_quran">القرآن الكريم</string>
+    <string name="shortcut_azkar">الأذكار</string>
+    <string name="shortcut_radio">الإذاعة</string>
+    <string name="shortcut_qibla">اتجاه القبلة</string>
+</resources>

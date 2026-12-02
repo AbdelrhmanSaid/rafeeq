@@ -28,3 +28,6 @@ coverage
 *.sw?
 
 *.tsbuildinfo
+
+# Android app web layer (vite build --mode native)
+dist-app

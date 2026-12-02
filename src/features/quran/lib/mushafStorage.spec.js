@@ -125,3 +125,47 @@ describe('mushafDownloads', () => {
     expect(storage.mushafDownloads.missing()).toEqual([2])
   })
 })
+
+// The Android app packs every page, so it neither downloads nor stores a second copy.
+describe('mushafStorage in the app', () => {
+  beforeEach(() => {
+    vi.resetModules()
+    localStorage.clear()
+    vi.doMock('@/shared/utils/platform', () => ({ isNativeApp: true }))
+    vi.stubGlobal('caches', { open: vi.fn(), delete: vi.fn(), keys: vi.fn() })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url) => new Response(String(url).endsWith('.json') ? layout() : font())),
+    )
+    vi.stubGlobal(
+      'FontFace',
+      class {
+        load() {
+          return Promise.resolve()
+        }
+      },
+    )
+    document.fonts ??= {}
+    document.fonts.add = vi.fn()
+  })
+
+  afterEach(() => {
+    vi.doUnmock('@/shared/utils/platform')
+    vi.unstubAllGlobals()
+  })
+
+  it('counts every page and surah as stored, with nothing to download', async () => {
+    const { storedPages, mushafDownloads, hasMushafDownloads } = await import('./mushafStorage')
+    expect(storedPages.size).toBe(604)
+    expect(mushafDownloads.isDownloaded(2)).toBe(true)
+    expect(hasMushafDownloads()).toBe(false)
+  })
+
+  it('reads a page without copying it into the Cache API', async () => {
+    const { loadPage, hasMushafDownloads } = await import('./mushafStorage')
+    await loadPage(2)
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(caches.open).not.toHaveBeenCalled()
+    expect(hasMushafDownloads()).toBe(false)
+  })
+})

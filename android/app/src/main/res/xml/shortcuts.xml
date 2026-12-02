@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Each opens its rafeeq.me address; the app routes it like any app link. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_quran"
+        android:shortcutId="quran"
+        android:shortcutLongLabel="@string/shortcut_quran"
+        android:shortcutShortLabel="@string/shortcut_quran">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://rafeeq.me/quran"
+            android:targetClass="me.rafeeq.twa.MainActivity"
+            android:targetPackage="me.rafeeq.twa" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_azkar"
+        android:shortcutId="azkar"
+        android:shortcutLongLabel="@string/shortcut_azkar"
+        android:shortcutShortLabel="@string/shortcut_azkar">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://rafeeq.me/azkar"
+            android:targetClass="me.rafeeq.twa.MainActivity"
+            android:targetPackage="me.rafeeq.twa" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_radio"
+        android:shortcutId="radio"
+        android:shortcutLongLabel="@string/shortcut_radio"
+        android:shortcutShortLabel="@string/shortcut_radio">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://rafeeq.me/radio"
+            android:targetClass="me.rafeeq.twa.MainActivity"
+            android:targetPackage="me.rafeeq.twa" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_qibla"
+        android:shortcutId="qibla"
+        android:shortcutLongLabel="@string/shortcut_qibla"
+        android:shortcutShortLabel="@string/shortcut_qibla">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://rafeeq.me/qibla"
+            android:targetClass="me.rafeeq.twa.MainActivity"
+            android:targetPackage="me.rafeeq.twa" />
+    </shortcut>
+</shortcuts>

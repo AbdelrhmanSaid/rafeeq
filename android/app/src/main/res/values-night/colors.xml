@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The dark theme's page colour (index.html's dark theme-color). -->
+    <color name="splash_background">#241D1B</color>
+</resources>
