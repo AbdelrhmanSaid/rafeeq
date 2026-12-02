@@ -91,7 +91,7 @@ const updateSW = isNativeApp
       right: '20px',
       left: '20px',
     }"
-    :mobile-offset="{ bottom: 'calc(var(--navbar-height) + env(safe-area-inset-bottom, 0px) + 6px)' }"
+    :mobile-offset="{ bottom: '48px' }"
     :toast-options="{
       style: {
         gap: '20px',
