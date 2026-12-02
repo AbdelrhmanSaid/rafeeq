@@ -23,7 +23,6 @@ import SettingsTafseer from '../components/SettingsTafseer.vue'
 import SettingsReaderBackground from '../components/SettingsReaderBackground.vue'
 import SettingsDownloadAssets from '../components/SettingsDownloadAssets.vue'
 import SettingsAutoUpdate from '../components/SettingsAutoUpdate.vue'
-import SettingsNotifications from '../components/SettingsNotifications.vue'
 import SettingsImportExport from '../components/SettingsImportExport.vue'
 import SettingsZekrMoveNext from '../components/SettingsZekrMoveNext.vue'
 import SettingsZekrProgress from '../components/SettingsZekrProgress.vue'
@@ -59,7 +58,7 @@ const tabs = [
     id: 'app',
     label: SETTINGS_SECTION_LABELS.app,
     icon: IconDeviceMobile,
-    sections: [SettingsAutoUpdate, SettingsNotifications, SettingsImportExport],
+    sections: [SettingsAutoUpdate, SettingsImportExport],
   },
   {
     id: 'downloads',

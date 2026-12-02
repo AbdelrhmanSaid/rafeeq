@@ -14,7 +14,6 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@onesignal/onesignal-vue3": "^2.5.4",
     "@popperjs/core": "^2.11.8",
     "@tabler/icons-vue": "^3.53.0",
     "@vueuse/core": "^15.1.0",

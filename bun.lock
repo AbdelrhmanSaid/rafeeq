@@ -5,7 +5,6 @@
     "": {
       "name": "rafeeq",
       "dependencies": {
-        "@onesignal/onesignal-vue3": "^2.5.4",
         "@popperjs/core": "^2.11.8",
         "@tabler/icons-vue": "^3.53.0",
         "@vueuse/core": "^15.1.0",
@@ -290,8 +289,6 @@
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.6", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2" } }, "sha512-mRyDmEw9/fCDXCGfL1sbgIw/GUK0PVxRW4YwgPN61F3LQ+fSyoBFarJVzgGyhF6kRzEQZ0FejDqm4WLXSeqQmw=="],
 
     "@one-ini/wasm": ["@one-ini/wasm@0.2.1", "", {}, "sha512-TUqERXGNTifZ9y2g3wPxQrw3HpHv/02DsW3D90T9x0hhonrL1ZqpSmNrU2XkoIq0fP1N6gZfVQzy2Fw1ZvGBNg=="],
-
-    "@onesignal/onesignal-vue3": ["@onesignal/onesignal-vue3@2.5.4", "", { "dependencies": { "vue": "^3.2.0" } }, "sha512-vgWrNIdf7DQaqkBPNwbykV6SJtU1iy3Ev5C+ezJPdd3CxBDyETWLIo3uL3WSHEpvmofssgRiiXgEr+j/a4U1WA=="],
 
     "@oxc-project/types": ["@oxc-project/types@0.156.0", "", {}, "sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw=="],
 

@@ -2,7 +2,7 @@
 import Page from '@/layout/Page.vue'
 import Heading from '@/shared/ui/Heading.vue'
 // Written out, since a dashed date in Arabic numerals reads in the wrong order.
-const lastUpdated = new Intl.DateTimeFormat('ar-EG', { dateStyle: 'long' }).format(new Date(2025, 7, 18))
+const lastUpdated = new Intl.DateTimeFormat('ar-EG', { dateStyle: 'long' }).format(new Date(2026, 11, 2))
 </script>
 
 <template>
@@ -31,7 +31,7 @@ const lastUpdated = new Intl.DateTimeFormat('ar-EG', { dateStyle: 'long' }).form
           </li>
           <li>
             <strong>إعدادات محلية على جهازك:</strong>
-            نخزن بعض التفضيلات مثل وضع الواجهة (فاتح/داكن) وإعدادات الإشعارات باستخدام
+            نخزن بعض التفضيلات مثل وضع الواجهة (فاتح/داكن) باستخدام
             <bdi dir="ltr" class="policy__term">localStorage</bdi> على جهازك فقط.
           </li>
         </ul>
@@ -41,17 +41,8 @@ const lastUpdated = new Intl.DateTimeFormat('ar-EG', { dateStyle: 'long' }).form
         <h2>كيف نستخدم البيانات</h2>
         <ul>
           <li>حساب مواقيت الصلاة وعرض المحتوى المناسب لبلدك أو مدينتك (باستخدام الموقع الجغرافي على جهازك).</li>
-          <li>تذكيرك بالأذكار عبر إشعارات محلية على جهازك بعد منح الإذن.</li>
           <li>تحسين الأداء وتجربة الاستخدام بالاستفادة من بيانات التحليلات المجمّعة.</li>
         </ul>
-      </section>
-
-      <section>
-        <h2>الإشعارات</h2>
-        <p>
-          يستخدم التطبيق واجهة إشعارات المتصفح/النظام بعد طلب إذنك الصريح. قد يُجدول التطبيق إشعارات للأذكار (صباحًا
-          ومساءً) محليًا على جهازك. يمكنك التحكم بهذه الإشعارات أو إيقافها من إعدادات التطبيق أو إعدادات النظام.
-        </p>
       </section>
 
       <section>
@@ -98,7 +89,7 @@ const lastUpdated = new Intl.DateTimeFormat('ar-EG', { dateStyle: 'long' }).form
       <section>
         <h2>حقوقك</h2>
         <ul>
-          <li>يمكنك سحب الإذن بالموقع الجغرافي أو الإشعارات من إعدادات المتصفح/النظام.</li>
+          <li>يمكنك سحب الإذن بالموقع الجغرافي من إعدادات المتصفح/النظام.</li>
           <li>
             يمكنك حذف بيانات التفضيلات من المتصفح عبر مسح بيانات الموقع أو
             <bdi dir="ltr" class="policy__term">localStorage</bdi>.
