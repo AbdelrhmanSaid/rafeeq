@@ -89,6 +89,13 @@ watch(
   top: 0;
   z-index: 1020;
   padding-top: env(safe-area-inset-top, 0px);
+  // Spans the screen past the shell's side padding, like the tab bar, and centres its title on the screen: the cutout
+  // insets one side only, so both sides take the larger inset.
+  /*! rtl:begin:ignore */
+  margin-left: calc(env(safe-area-inset-left, 0px) * -1);
+  margin-right: calc(env(safe-area-inset-right, 0px) * -1);
+  /*! rtl:end:ignore */
+  padding-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   background: transparent;
   transition:
     background-color 0.2s ease,

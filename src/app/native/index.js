@@ -1,5 +1,5 @@
 import { App } from '@capacitor/app'
-import { registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core'
+import { registerPlugin, SystemBars, SystemBarsStyle, SystemBarType } from '@capacitor/core'
 import { SplashScreen } from '@capacitor/splash-screen'
 import { toRgbValue } from '@/shared/utils/css'
 import { startLiveUpdates } from './liveUpdate'
@@ -63,4 +63,10 @@ export function setSystemBarsTheme(mode) {
   const top = toHex('var(--app-page-top-color)')
   const bottom = toHex(getComputedStyle(document.body).backgroundColor)
   if (top && bottom) WindowColors.set({ top, bottom }).catch(() => {})
+}
+
+// The Quran reader hides the status bar with its own bars; the navigation bar stays for back and home.
+export function setStatusBarHidden(hidden) {
+  const options = { bar: SystemBarType.StatusBar }
+  ;(hidden ? SystemBars.hide(options) : SystemBars.show(options)).catch(() => {})
 }
