@@ -368,8 +368,9 @@ onBeforeUnmount(() => {
   height: 100%;
   // The reader is fixed over the whole screen, so the page clears the bars and the camera cutout on every side,
   // whichever way the phone is turned.
-  padding-top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem + var(--player-room));
+  // Only a sliver above and below: the bars overlay the page and hide on a tap, in either orientation.
+  padding-top: calc(env(safe-area-inset-top, 0px) + 0.25rem);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.25rem + var(--player-room));
   /*! rtl:begin:ignore */
   padding-left: calc(env(safe-area-inset-left, 0px) + 0.75rem);
   padding-right: calc(env(safe-area-inset-right, 0px) + 0.75rem);
@@ -382,6 +383,8 @@ onBeforeUnmount(() => {
 /* Desktop keeps the player shown: the pill is 3.25rem tall, 0.75rem up. */
 @media (min-width: 992px) {
   .mushaf-page {
+    padding-top: 0.75rem;
+    padding-bottom: calc(0.5rem + var(--player-room));
     --player-room: 4rem;
   }
 }
@@ -391,7 +394,7 @@ onBeforeUnmount(() => {
   --line-width: 17.2em;
   // The page's own padding takes the safe-area insets too (the app draws under the status and navigation bars).
   --page-room: calc(
-    100cqh - 96px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--player-room)
+    100cqh - 84px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--player-room)
   );
   --surah-pitch: 2.65em;
   // Banner rows (2.15em frame) are reserved before spacing the other lines.
@@ -424,13 +427,8 @@ onBeforeUnmount(() => {
   }
 }
 
-/* A phone on its side: the page takes the width, clear of the app bar, tab bar and player. */
+/* A phone on its side: the page takes the width. An ayah scrolled into view still clears the bars and player. */
 @media (orientation: landscape) and (max-width: 991.98px) {
-  .mushaf-page {
-    padding-top: calc(env(safe-area-inset-top, 0px) + var(--appbar-height) + 0.5rem);
-    --player-room: calc(var(--navbar-height) + 4rem);
-  }
-
   .mushaf-sheet {
     --pitch: 2.1em;
     font-size: calc(var(--page-width) / 17.2);
@@ -438,6 +436,7 @@ onBeforeUnmount(() => {
 
   .ayah {
     scroll-margin-top: calc(env(safe-area-inset-top, 0px) + var(--appbar-height) + 0.5rem);
+    scroll-margin-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--navbar-height) + 4.5rem);
   }
 }
 
