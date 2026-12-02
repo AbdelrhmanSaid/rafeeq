@@ -1,9 +1,7 @@
 <script setup>
-import { computed, ref, shallowRef, watch, onUnmounted } from 'vue'
-import { useMediaControls, useOnline } from '@vueuse/core'
-import { toast } from 'vue-sonner'
+import { computed, ref, shallowRef, watch } from 'vue'
+import { useOnline } from '@vueuse/core'
 import { toArabicNumerals, normalizeQuranicText } from '@/shared/utils/arabic'
-import { API } from '@/shared/constants/api'
 import surahs from '@/features/quran/data/surahs.js'
 import { pageOfAyah, verseAt, verseKey } from '@/features/quran/lib/mushaf'
 import { loadPageLayout } from '@/features/quran/lib/mushafStorage'
@@ -15,8 +13,10 @@ import {
   IconPlayerPause,
   IconBookmark,
   IconBook2,
+  IconLoader2,
 } from '@tabler/icons-vue'
 import { useReconnectExecute } from '@/shared/composables/useReconnectExecute'
+import { useAyahRecitation } from '@/features/quran/composables/useAyahRecitation'
 
 import LoadingState from '@/shared/ui/LoadingState.vue'
 import ErrorState from '@/shared/ui/ErrorState.vue'
@@ -62,21 +62,8 @@ const { isRecoveringOnReconnect } = useReconnectExecute(online, () => (error.val
 
 const surahTitle = computed(() => (ayah.value ? normalizeQuranicText(surahs[ayah.value.surah - 1].name) : ''))
 
-const audio = new Audio()
-const { playing: isPlaying, currentTime } = useMediaControls(audio, {
-  src: () => (ayah.value ? `${API.ayahAudio}/${ayah.value.number}.mp3` : ''),
-})
-
-watch(current, () => {
-  isPlaying.value = false
-  currentTime.value = 0
-})
-
-onUnmounted(() => {
-  // Composable refs are already stopped during unmount.
-  audio.pause()
-  audio.currentTime = 0
-})
+// In the configured reciter's voice.
+const { playing: isPlaying, loading: isAudioLoading, toggle: toggleAyahPlayback } = useAyahRecitation(ayah)
 
 const showTafseer = ref(false)
 const tafseerAyah = computed(() => (showTafseer.value ? ayah.value : null))
@@ -91,22 +78,6 @@ function nextAyah() {
 
 function prevAyah() {
   current.value = current.value <= 1 ? TOTAL_AYAHS : current.value - 1
-}
-
-async function toggleAyahPlayback() {
-  if (!ayah.value) return
-
-  // `playing` becomes false while buffering even though the element is not paused.
-  if (!audio.paused) {
-    audio.pause()
-    return
-  }
-
-  try {
-    await audio.play()
-  } catch {
-    toast.error('تعذر تشغيل التلاوة، برجاء المحاولة مرة أخرى')
-  }
 }
 </script>
 
@@ -150,10 +121,11 @@ async function toggleAyahPlayback() {
           <button
             class="btn btn-flat btn-icon"
             @click="toggleAyahPlayback"
-            :title="isPlaying ? 'إيقاف التلاوة' : 'تشغيل التلاوة'"
-            :aria-label="isPlaying ? 'إيقاف التلاوة' : 'تشغيل التلاوة'"
+            :title="isPlaying || isAudioLoading ? 'إيقاف التلاوة' : 'تشغيل التلاوة'"
+            :aria-label="isPlaying || isAudioLoading ? 'إيقاف التلاوة' : 'تشغيل التلاوة'"
           >
-            <IconPlayerPause v-if="isPlaying" size="18" />
+            <IconLoader2 v-if="isAudioLoading" size="18" class="is-spinning" />
+            <IconPlayerPause v-else-if="isPlaying" size="18" />
             <IconPlayerPlay v-else size="18" />
           </button>
 
