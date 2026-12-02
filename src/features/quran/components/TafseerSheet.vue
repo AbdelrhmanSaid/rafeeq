@@ -82,7 +82,7 @@ watch(online, (isOnline) => {
         <LoadingState v-else message="جاري تحميل التفسير..." />
       </div>
 
-      <div v-if="displayAyah" class="tafseer__nav">
+      <div v-if="displayAyah && (hasPrev || hasNext)" class="tafseer__nav">
         <button class="btn btn-flat d-flex align-items-center gap-1" :disabled="!hasPrev" @click="emit('prev')">
           <IconChevronRight size="18" />
           <span>الآية السابقة</span>

@@ -77,6 +77,9 @@ async function fetchStored(url, check, signal) {
 const fetchLayout = (page, signal) => fetchStored(pageDataUrl(page), checkLayout, signal)
 const fetchFont = (page, signal) => fetchStored(pageFontUrl(page), checkFont, signal)
 
+// The layout alone, for its ayat's text, without loading the page's font.
+export const loadPageLayout = (page) => fetchLayout(page).then(({ value }) => value)
+
 const fontFamily = (page) => `mushaf-p${page}`
 
 const loaded = new Map()
