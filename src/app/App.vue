@@ -86,6 +86,12 @@ const updateSW = isNativeApp
     :theme="themeStore.mode"
     position="bottom-center"
     :swipe-directions="['left', 'right', 'bottom']"
+    :toast-options="{
+      style: {
+        gap: '20px',
+        fontFamily: 'Thmanyah Sans, sans-serif',
+      },
+    }"
   />
 </template>
 
