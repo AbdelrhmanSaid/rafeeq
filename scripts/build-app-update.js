@@ -8,7 +8,7 @@ import { buildInfo } from './build-info.js'
 
 // Raise to the versionCode of a Play release whenever the web code starts to need native code that release added
 // (a new Capacitor plugin, say), so the bundle never reaches an older app that can't run it.
-const MIN_NATIVE_VERSION = 8
+const MIN_NATIVE_VERSION = 9
 
 const SOURCE = 'dist-app'
 const TARGET = join('dist', 'app-update')
