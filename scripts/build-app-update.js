@@ -1,18 +1,16 @@
-// Publishes the Android app's web layer as a live update: dist-app, minus the Mushaf fonts the APK already has,
-// zipped into dist/app-update/ with latest.json beside it, so the next web deploy carries it to the app.
+// Zips dist-app, minus the Mushaf fonts the APK has, into dist/app-update/ with latest.json: the app's live update.
 import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { zipSync } from 'fflate'
 import { buildInfo } from './build-info.js'
 
-// Raise to the versionCode of a Play release whenever the web code starts to need native code that release added
-// (a new Capacitor plugin, say), so the bundle never reaches an older app that can't run it.
+// Raise to a Play release's versionCode when web code starts to need native code that release added.
 const MIN_NATIVE_VERSION = 9
 
 const SOURCE = 'dist-app'
 const TARGET = join('dist', 'app-update')
-// Packed in the APK and served from there by MainActivity; they change only with a store release.
+// Packed in the APK and served from there by MainActivity.
 const EXCLUDED = ['fonts/mushaf/']
 
 function files(dir) {

@@ -1,6 +1,6 @@
 import { execSync } from 'node:child_process'
 
-// Builds of one commit share an id, so the app never downloads the bundle it already runs. Newer means a later commit.
+// Builds of one commit share an id, so the app never downloads the bundle it already runs.
 export function buildInfo() {
   try {
     const [time, hash] = execSync('git log -1 --format=%ct-%h', {

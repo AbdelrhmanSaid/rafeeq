@@ -7,20 +7,15 @@ const NATIVE_ERROR_CODES = {
   'OS-PLUG-GLOC-0010': 3,
 }
 
-// The plugin doesn't always keep to its own timeout, so the app gives up after this and the button stops spinning.
-// It counts from the tap, so it leaves time for the permission and turn-on-location dialogs too.
+// The plugin can overrun its own timeout; this counts from the tap, permission dialogs included.
 const NATIVE_DEADLINE = 60000
 
-// A low-accuracy request has no GPS to fall back on, and right after location is turned on there's no recent
-// position for it to use, so it can wait for a minute or more. High accuracy (as the Qibla already asks) answers in
-// seconds.
+// Low accuracy can wait a minute or more right after location is turned on; high accuracy answers in seconds.
 const NATIVE_DEFAULTS = { enableHighAccuracy: true, timeout: 15000 }
 
 const timedOut = () => Object.assign(new Error('Location timed out'), { code: 3 })
 
-// In the app, the WebView waits for a fix while the phone's location is off. The plugin asks Android to turn it on
-// (the dialog Chrome showed in the TWA) and fails at once if the user says no.
-// The mode is checked inline (not through isNativeApp) so the web build drops the plugin chunk entirely.
+// The plugin asks Android to turn location on, where the WebView would wait for a fix, and fails at once on a no.
 async function nativePosition(options) {
   const { Geolocation } = await import('@capacitor/geolocation')
   let deadline

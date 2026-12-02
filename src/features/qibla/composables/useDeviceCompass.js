@@ -28,7 +28,7 @@ const now = () => performance.now()
 export function useDeviceCompass() {
   const heading = ref(0)
   const hasSupport = ref(false)
-  // Desktop browsers expose the orientation API without ever firing it, so only a real reading means a live compass.
+  // Desktop browsers expose the orientation API but never fire it: only a reading means a live compass.
   const hasReading = ref(false)
   const hadReading = ref(false)
   const accuracy = ref(null)

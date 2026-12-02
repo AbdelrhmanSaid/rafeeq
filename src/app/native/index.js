@@ -28,8 +28,7 @@ export async function startNativeApp(router) {
     if (path) router.push(path).catch(() => {})
   })
 
-  // Back walks the history (closing an open sheet first: it holds its own entry); at the start it leaves the app,
-  // the way Android's own apps do, without stopping the radio or a recitation.
+  // Back closes an open sheet, then walks the history; at the start it leaves the app without stopping audio.
   App.addListener('backButton', ({ canGoBack }) => {
     if (canGoBack) history.back()
     else App.minimizeApp()
@@ -40,7 +39,6 @@ export async function startNativeApp(router) {
   if (path) await router.replace(path).catch(() => {})
 }
 
-// Once the first screen has painted.
 export function onAppMounted() {
   requestAnimationFrame(() => SplashScreen.hide().catch(() => {}))
   startLiveUpdates().catch(() => {})
@@ -57,8 +55,7 @@ const toHex = (color) => {
     : null
 }
 
-// The bar icons follow the app's theme (not the phone's, as Chrome's do), and the bars sit on the app's colours:
-// the page's top colour behind the status bar, its background behind the navigation bar.
+// The bar icons follow the app's theme, not the phone's; the bars take the page's top and background colours.
 export function setSystemBarsTheme(mode) {
   SystemBars.setStyle({ style: mode === 'dark' ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {})
 
@@ -73,8 +70,7 @@ const STATUS_BAR_MOTION = {
   show: { duration: 300, easing: [0.23, 1, 0.32, 1] },
 }
 
-// The Quran reader hides the status bar with its own bars, sliding with them; the navigation bar stays for back and
-// home. Older app versions without StatusBarMotion hide it with Android's own fade.
+// The reader slides the status bar away with its own bars; app versions without StatusBarMotion fade it.
 export function setStatusBarHidden(hidden) {
   if (Capacitor.isPluginAvailable('StatusBarMotion')) {
     StatusBarMotion.setHidden({ hidden, ...STATUS_BAR_MOTION[hidden ? 'hide' : 'show'] }).catch(() => {})

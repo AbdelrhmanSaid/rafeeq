@@ -125,10 +125,10 @@ export const useDownloadStore = defineStore('download', () => {
     await Promise.all(cancelled.map((asset) => assetTypes[asset.type].discard(asset)))
   }
 
-  // Migration: surahs saved by the old reader as text the Mushaf can't draw are downloaded again as pages.
+  // Migration: surahs the old reader saved as text are downloaded again as pages.
   async function replaceOldSurahDownloads() {
     await scanStoredPages()
-    // Surahs recorded as downloaded whose pages are gone (replaced by the V4 fonts) are queued again.
+    // Downloaded surahs whose pages are gone are queued again.
     const missing = new Set(mushafDownloads.missing().map(String))
     if (missing.size) {
       downloadQueue.value.push(...assetTypes.surah.assets.filter((a) => missing.has(a.key) && !isInQueue(a)))

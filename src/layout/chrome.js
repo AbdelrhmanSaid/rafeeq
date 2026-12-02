@@ -5,14 +5,12 @@ export const chrome = reactive({
   hidden: false,
 })
 
-// Inline, not isNativeApp, so the web build drops the native chunk entirely.
 const setStatusBarHidden =
   import.meta.env.MODE === 'native'
     ? (hidden) => import('@/app/native').then((native) => native.setStatusBarHidden(hidden))
     : null
 
 export function useImmersiveChrome() {
-  // In the app the phone's status bar hides and shows with the bars.
   const stopStatusBar = setStatusBarHidden ? watch(() => chrome.hidden, setStatusBarHidden) : null
 
   onMounted(() => {

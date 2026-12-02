@@ -1,5 +1,4 @@
-// The app's looks: two light and two dark. `swatch` paints a look's dot in the pickers with the current primary colour,
-// and is kept in step with the matching rules in base.scss.
+// The app's looks: two light and two dark. `swatch` paints a look's picker dot; keep it in step with base.scss.
 export const SYSTEM_THEME = 'system'
 
 export const THEMES = [

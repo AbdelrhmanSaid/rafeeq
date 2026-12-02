@@ -90,7 +90,7 @@ function settleOn(page) {
 function settleTurn() {
   if (!finishTurn) return
   finishTurn()
-  // Force a reflow so the reset applies before another slide starts, or that slide runs on from where this one stopped.
+  // Force a reflow so the reset applies before another slide starts.
   void track.value?.offsetWidth
 }
 

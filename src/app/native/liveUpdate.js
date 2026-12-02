@@ -1,7 +1,7 @@
 import { LiveUpdate } from '@capawesome/capacitor-live-update'
 import { appBuild, PUBLIC_ORIGIN } from '@/shared/utils/platform'
 
-// Published by every web deploy (scripts/build-app-update.js); bundle URLs in it are relative to it.
+// Published by every web deploy; bundle URLs in it are relative to it.
 export const LATEST_URL = `${PUBLIC_ORIGIN}/app-update/latest.json`
 
 // Bundles that were rolled back on this device are never applied again.
@@ -35,8 +35,7 @@ async function fetchLatest() {
   return response.ok ? response.json() : null
 }
 
-// Confirms this bundle started (else the plugin rolls back to the APK's after 10 s), then fetches a newer
-// bundle in the background for the next start. The Mushaf fonts aren't in bundles: the APK serves them.
+// Confirms this bundle started (else the plugin rolls back to the APK's after 10 s), then fetches a newer one.
 export async function startLiveUpdates() {
   const { rollback, previousBundleId } = await LiveUpdate.ready()
   if (rollback && previousBundleId) block(previousBundleId)

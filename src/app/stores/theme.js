@@ -14,7 +14,6 @@ import {
 import { STORAGE_KEYS } from '@/shared/constants/storageKeys'
 import { SYSTEM_THEME, paperOf, themeOf } from '@/shared/constants/themes'
 
-// Inline, not isNativeApp, so the web build drops the native chunk entirely.
 const setSystemBarsTheme =
   import.meta.env.MODE === 'native'
     ? (mode) => import('@/app/native').then((native) => native.setSystemBarsTheme(mode))

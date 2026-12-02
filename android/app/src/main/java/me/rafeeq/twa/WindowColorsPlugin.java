@@ -14,9 +14,8 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 /**
- * WebViews before 140 can't draw under the system bars, so Capacitor pads them and the window shows through
- * the bar strips. This paints those strips in the page's own colours: its top colour behind the status bar,
- * its background behind the navigation bar. Newer WebViews cover the whole window and hide it.
+ * WebViews before 140 can't draw under the system bars, so the window shows through the bar strips. This paints
+ * them in the page's colours: its top colour behind the status bar, its background behind the navigation bar.
  */
 @CapacitorPlugin(name = "WindowColors")
 public class WindowColorsPlugin extends Plugin {

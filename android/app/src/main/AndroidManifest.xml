@@ -44,12 +44,11 @@
         </provider>
     </application>
 
-    <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Prayer times and the Qibla direction; the WebView asks when the page calls navigator.geolocation. -->
+    <!-- Prayer times and the Qibla direction. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <!-- Saving a zekr image to the gallery; Android 10 and later need no permission for it. -->
+    <!-- Saving a zekr image to the gallery, before Android 10. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 </manifest>

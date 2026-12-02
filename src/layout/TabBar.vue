@@ -41,7 +41,7 @@ const tabs = navigation.filter((item) => item.menus.includes('primary'))
   bottom: 0;
   z-index: 1020;
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  // The cutout insets one side only; both sides take the larger inset, so the tabs stay centred on the screen.
+  // Both sides take the larger inset, so the tabs stay centred on the screen.
   padding-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   border-top: 1px solid var(--app-hairline);
   background: var(--app-glass);

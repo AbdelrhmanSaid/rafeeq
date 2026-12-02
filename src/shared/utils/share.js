@@ -6,7 +6,6 @@ export const canShare = () => isNativeApp || typeof navigator.share === 'functio
 
 // Rejects with an AbortError when the share sheet is dismissed.
 export async function share(data) {
-  // Inline, not isNativeApp, so the web build drops the plugin chunk entirely.
   if (import.meta.env.MODE !== 'native') return navigator.share(data)
 
   const { Share } = await import('@capacitor/share')

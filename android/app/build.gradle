@@ -7,16 +7,14 @@ android {
         applicationId "me.rafeeq.twa"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // Above the TWA's last release on Play (7), so Play installs this over it in place.
+        // Above the TWA's last Play release (7), so Play updates it in place.
         versionCode 11
         versionName "1.1.0"
         aaptOptions {
-             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
-             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    // The Play upload key, decoded from the ANDROID_KEYSTORE_BASE64 secret by the release workflow.
+    // The Play upload key, decoded from ANDROID_KEYSTORE_BASE64 by the release workflow.
     def keystore = providers.environmentVariable('ANDROID_KEYSTORE_FILE').orNull
 
     if (keystore) {

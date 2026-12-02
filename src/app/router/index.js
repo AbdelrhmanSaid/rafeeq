@@ -18,7 +18,7 @@ const router = createRouter({
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition
     if (to.name === from.name && (to.meta.paramTabs || to.meta.pageParam)) return
-    // 'instant' overrides Bootstrap's smooth scrolling, which flashed the app bar's title and glass on the way up.
+    // 'instant' overrides Bootstrap's smooth scrolling, which flashed the app bar on the way up.
     return { top: 0, behavior: 'instant' }
   },
   routes: withEmbedAliases([

@@ -25,8 +25,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     /**
-     * Live update bundles leave out the Mushaf page fonts (about 50 MB), so /fonts/mushaf/* is always served
-     * from the copy packed in the APK, whichever bundle is running. The fonts change only with a store release.
+     * Live updates leave out the Mushaf fonts (about 50 MB), so /fonts/mushaf/* is always served from the APK.
      */
     private static class PackagedFontsWebViewClient extends BridgeWebViewClient {
 

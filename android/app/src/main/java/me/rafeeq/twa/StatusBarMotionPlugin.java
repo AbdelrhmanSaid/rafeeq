@@ -27,9 +27,8 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 /**
- * Hides and shows the status bar on the page's own timing: it slides with the reader's bars, at their speed and on
- * their curve, where Android's own animation fades it out more slowly. Before Android 11, or when Android won't hand
- * over the animation, the bar just hides and shows.
+ * Slides the status bar on the page's timing, with the reader's bars. Before Android 11, or when Android won't
+ * hand over the animation, the bar just hides and shows.
  */
 @CapacitorPlugin(name = "StatusBarMotion")
 public class StatusBarMotionPlugin extends Plugin {
@@ -177,10 +176,8 @@ public class StatusBarMotionPlugin extends Plugin {
     }
 
     /**
-     * Keeps the page's top inset at the status bar's height while the bar is hidden, so hiding it moves nothing. In
-     * portrait the camera cutout already holds the inset; with the phone on its side the cutout is at a side, and
-     * the top inset would drop to 0 and shift the page up. Only WebViews 140 and later get the insets (Capacitor's
-     * SystemBars pads the window for older ones), so those are left alone.
+     * Keeps the page's top inset while the status bar is hidden, so the page doesn't shift up with the phone on its
+     * side. WebViews before 140 don't get the insets (Capacitor pads the window), so they're left alone.
      */
     static void keepStatusBarInset(View webView) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;

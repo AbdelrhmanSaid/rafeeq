@@ -18,8 +18,7 @@ import com.getcapacitor.annotation.PermissionCallback;
 import java.io.OutputStream;
 
 /**
- * Saves an exported image (a zekr card) to the phone's gallery, in Pictures/Rafeeq. The WebView can't download
- * files, and Android 10 and later need no permission for this; Android 7 to 9 ask for storage access once.
+ * Saves an exported image to the gallery, in Pictures/Rafeeq. Only Android 7 to 9 ask for storage access.
  */
 @CapacitorPlugin(
     name = "Gallery",

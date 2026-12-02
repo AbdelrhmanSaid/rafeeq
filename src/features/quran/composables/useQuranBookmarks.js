@@ -29,7 +29,7 @@ const serializer = {
   write: (value) => JSON.stringify(value),
 }
 
-// Migration for existing users: the old reader's single bookmark carries over as a gold one.
+// Migration: the old reader's single bookmark carries over as a gold one.
 function takeLegacyBookmark() {
   const raw = localStorage.getItem(STORAGE_KEYS.quranBookmark)
   if (raw === null) return null

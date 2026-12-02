@@ -11,7 +11,6 @@ function session() {
 }
 
 // In the app a native media session keeps audio playing in the background and shows the lock-screen controls.
-// The mode is checked inline (not through isNativeApp) so the web build drops the plugin chunk entirely.
 const nativeSession = import.meta.env.MODE === 'native' ? import('@capgo/capacitor-media-session') : null
 
 // The native side can't reach the app's own https://localhost files, so the artwork goes over as a data URL.

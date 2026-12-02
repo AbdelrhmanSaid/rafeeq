@@ -8,7 +8,7 @@ export function useAudioPlayer({ maxRetries = 3, retryDelay = 3000 } = {}) {
   const retryCount = ref(0)
   let retryTimer = null
 
-  // Only true once sound is actually coming out; `audio.paused` isn't reactive and flips as soon as play() is called.
+  // True once sound is coming out; `audio.paused` isn't reactive and flips as soon as play() is called.
   const isPlaying = computed(() => src.value !== null && status.value === 'playing')
 
   function clearRetry() {

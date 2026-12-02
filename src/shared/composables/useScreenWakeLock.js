@@ -2,7 +2,6 @@ import { onMounted, onUnmounted } from 'vue'
 import { useWakeLock } from '@vueuse/core'
 
 // The Android WebView has no Screen Wake Lock API, so the app keeps the screen on natively.
-// The mode is checked inline (not through isNativeApp) so the web build drops the plugin chunk entirely.
 const keepAwake = import.meta.env.MODE === 'native' ? () => import('@capacitor-community/keep-awake') : null
 
 export function useScreenWakeLock() {

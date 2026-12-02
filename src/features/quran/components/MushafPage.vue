@@ -19,7 +19,7 @@ const props = defineProps({
   page: { type: Number, required: true },
   selectedKey: { type: String, default: null },
   playingKey: { type: String, default: null },
-  // An ayah to bring into view when the page scrolls (landscape, desktop) and it sits outside what shows.
+  // An ayah to scroll into view when the page scrolls (landscape, desktop).
   revealKey: { type: String, default: null },
   bookmarks: { type: Map, default: () => new Map() },
 })
@@ -69,8 +69,7 @@ watch(data, async () => {
 })
 watch(online, (isOnline) => isOnline && failed.value && load())
 
-// The page scrolls in landscape and on desktop; the ayah's scroll-margin keeps it clear of the bars over the page.
-// End first, then start: the whole ayah shows when it fits, and its start when it doesn't.
+// The page scrolls in landscape and on desktop. End first, then start: the whole ayah shows when it fits.
 watch(
   [() => props.revealKey, data],
   ([key]) => {
@@ -270,7 +269,7 @@ onBeforeUnmount(() => {
       :class="{ 'is-opening': page <= 2 }"
       :style="{ '--page-font': fontFamily, '--surah-lines': bannerSurahs.length }"
     >
-      <!-- Not a <header>: a second banner landmark on the screen would tell a screen reader nothing. -->
+      <!-- Not a <header>: a second banner landmark tells a screen reader nothing. -->
       <div class="mushaf-sheet__meta">
         <span>{{ headerSurah }}</span>
         <span>الجزء {{ toArabicNumerals(data.juz) }}</span>
@@ -366,12 +365,11 @@ onBeforeUnmount(() => {
   place-items: center;
   width: 100%;
   height: 100%;
-  // The reader is fixed over the whole screen, so the page clears the bars and the camera cutout on every side,
-  // whichever way the phone is turned.
-  // Only a sliver above and below: the bars overlay the page and hide on a tap, in either orientation.
+  // The reader covers the screen, so the page clears the bars and the camera cutout on every side.
+  // Only a sliver above and below: the bars overlay the page and hide on a tap.
   padding-top: calc(env(safe-area-inset-top, 0px) + 0.25rem);
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.25rem + var(--player-room));
-  // Both sides take the larger inset: the cutout is on one side only, and the page stays centred on the screen.
+  // Both sides take the larger inset, so the page stays centred on the screen.
   --side-inset: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   padding-inline: calc(var(--side-inset) + 0.75rem);
   --player-room: 0px;
@@ -391,7 +389,7 @@ onBeforeUnmount(() => {
 /* 17.2em fits 97% of lines across the 604 pages (median 16.1em); wider ones are scaled down in the script. */
 .mushaf-sheet {
   --line-width: 17.2em;
-  // The page's own padding takes the safe-area insets too (the app draws under the status and navigation bars).
+  // The page's padding takes the safe-area insets too.
   --page-room: calc(
     100cqh - 84px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--player-room)
   );

@@ -18,7 +18,7 @@ const title = computed(() => pageHeader.title || route.meta.title || '')
 
 const scrolled = ref(false)
 const largeTitleHidden = ref(false)
-// Only take over from a large title scrolled under the bar; a route-title fallback flashed on direct loads.
+// Only takes over from a large title scrolled under the bar.
 const showTitle = computed(() => Boolean(title.value) && hasLargeTitle.value && largeTitleHidden.value)
 
 let frame = 0
@@ -89,8 +89,7 @@ watch(
   top: 0;
   z-index: 1020;
   padding-top: env(safe-area-inset-top, 0px);
-  // Spans the screen past the shell's side padding, like the tab bar, and centres its title on the screen: the cutout
-  // insets one side only, so both sides take the larger inset.
+  // Spans the screen like the tab bar; both sides take the larger inset, so the title stays centred.
   /*! rtl:begin:ignore */
   margin-left: calc(env(safe-area-inset-left, 0px) * -1);
   margin-right: calc(env(safe-area-inset-right, 0px) * -1);

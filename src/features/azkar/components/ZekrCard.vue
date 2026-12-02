@@ -292,7 +292,7 @@ function copyZekr() {
   padding: 0.25rem 0.75rem;
   border: 0;
   border-radius: 999px;
-  /* Soft, like .btn-soft, so the count sits under the zekr's text; the progress line keeps the strong colour. */
+  /* Soft, like .btn-soft; the progress line keeps the strong colour. */
   background: var(--app-tint);
   color: var(--app-primary-ink);
   font-size: 0.9375rem;

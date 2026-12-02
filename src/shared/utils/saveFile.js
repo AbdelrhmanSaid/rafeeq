@@ -1,5 +1,4 @@
 // The Android WebView can't download files, so the app saves images to the gallery and shares other files instead.
-// The mode is checked inline (not through isNativeApp) so the web build drops the plugin chunks entirely.
 
 function download(href, fileName) {
   const link = document.createElement('a')
@@ -13,7 +12,6 @@ function download(href, fileName) {
 // MainActivity's GalleryPlugin: Pictures/Rafeeq, through MediaStore.
 let gallery = null
 
-// A PNG data URL: downloaded on the web, saved to the phone's gallery in the app.
 export async function saveImage(dataUrl, fileName) {
   if (import.meta.env.MODE !== 'native') return download(dataUrl, fileName)
 
@@ -23,7 +21,6 @@ export async function saveImage(dataUrl, fileName) {
   await plugin.saveImage({ data: dataUrl, fileName })
 }
 
-// Downloaded on the web; in the app the share sheet offers Files, Drive and the rest.
 // Rejects with an AbortError when the share sheet is dismissed.
 export async function saveTextFile(text, fileName, type) {
   if (import.meta.env.MODE !== 'native') {

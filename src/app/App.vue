@@ -42,7 +42,7 @@ onMounted(() => {
   import('@/features/downloads/store').then(({ useDownloadStore }) => useDownloadStore()).catch(() => {})
 })
 
-// The app has no service worker: live updates replace this prompt (src/app/native/liveUpdate.js).
+// The app has no service worker: live updates replace this prompt.
 const updateSW = isNativeApp
   ? null
   : registerSW({

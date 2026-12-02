@@ -6,10 +6,10 @@ import { isNativeApp } from '@/shared/utils/platform'
 
 // Layout and font share one cache so a stored page always opens offline; rename it only if the files change.
 const CACHE_NAME = 'mushaf-v2'
-// Migration for existing users: mushaf-v1 held V2 fonts and layouts that don't match V4, so it's deleted on start.
+// Migration: mushaf-v1 held V2 fonts and layouts that don't match V4, so it's deleted on start.
 const OLD_CACHES = ['mushaf-v1']
 
-// The Android app packs every page with it, so nothing is downloaded or copied into the cache there.
+// The Android app packs every page, so nothing is downloaded or cached there.
 const packaged = isNativeApp
 const PAGE_COUNT = 604
 

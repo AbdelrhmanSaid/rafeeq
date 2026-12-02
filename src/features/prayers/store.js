@@ -30,7 +30,7 @@ export const usePrayersStore = defineStore('prayers', function () {
 
     try {
       const position = await getCurrentPosition()
-      // Saved as numbers, as they read back after a reload; six decimals is about 10 cm, more than a fix is worth.
+      // Saved as numbers, as they read back after a reload; six decimals is about 10 cm.
       longitude.value = roundCoordinate(position.coords.longitude)
       latitude.value = roundCoordinate(position.coords.latitude)
       return { ok: true }

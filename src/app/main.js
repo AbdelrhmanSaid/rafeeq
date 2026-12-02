@@ -17,7 +17,6 @@ app.use(createPinia())
 app.use(router)
 installSheetHistory(router)
 
-// Inline, not isNativeApp, so the web build drops the native chunk entirely.
 const native = import.meta.env.MODE === 'native' ? import('@/app/native') : null
 
 // The app never stays unmounted: a native step that fails is skipped.
