@@ -368,7 +368,10 @@ onBeforeUnmount(() => {
 /* 17.2em fits 97% of lines across the 604 pages (median 16.1em); wider ones are scaled down in the script. */
 .mushaf-sheet {
   --line-width: 17.2em;
-  --page-room: calc(100cqh - 96px - var(--player-room));
+  // The page's own padding takes the safe-area insets too (the app draws under the status and navigation bars).
+  --page-room: calc(
+    100cqh - 96px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--player-room)
+  );
   --surah-pitch: 2.65em;
   // Banner rows (2.15em frame) are reserved before spacing the other lines.
   --pitch: clamp(
