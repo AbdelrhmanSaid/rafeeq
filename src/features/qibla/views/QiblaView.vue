@@ -20,7 +20,7 @@ import QiblaCompass from '@/features/qibla/components/QiblaCompass.vue'
 import QiblaDebug from '@/features/qibla/components/QiblaDebug.vue'
 import QiblaLocationNote from '@/features/qibla/components/QiblaLocationNote.vue'
 import { toArabicNumerals } from '@/shared/utils/arabic'
-import { getCurrentPosition } from '@/shared/utils/geolocation'
+import { LOCATION_ERRORS, getCurrentPosition } from '@/shared/utils/geolocation'
 import { useIsMobile } from '@/shared/composables/useIsMobile'
 import { usePrayersStore } from '@/features/prayers/store'
 import { isCoordinate } from '@/features/prayers/lib/coordinates'
@@ -58,9 +58,7 @@ async function requestLocation() {
     await takeFreshFix()
   } catch (err) {
     if (!navigator.geolocation) locationError.value = 'الموقع الجغرافي غير مدعوم في هذا المتصفح'
-    else if (err?.code === 1) locationError.value = 'تم رفض إذن الوصول للموقع'
-    else if (err?.code === 2) locationError.value = 'الموقع غير متاح حالياً'
-    else locationError.value = 'فشل في تحديد الموقع'
+    else locationError.value = LOCATION_ERRORS[err?.code] ?? LOCATION_ERRORS[3]
   } finally {
     locationLoading.value = false
   }

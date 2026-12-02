@@ -115,6 +115,7 @@ describe('mushafDownloads', () => {
     vi.resetModules()
     storage = await import('./mushafStorage')
 
+    await storage.dropOldCaches()
     await storage.scanStoredPages()
 
     expect(caches.names()).not.toContain('mushaf-v1')

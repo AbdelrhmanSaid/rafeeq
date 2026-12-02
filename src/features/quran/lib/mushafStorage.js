@@ -1,20 +1,22 @@
 import { computed, reactive } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import surahs from '@/features/quran/data/surahs.js'
-import { pageDataUrl, pageFontUrl, surahPages } from '@/features/quran/lib/mushaf'
+import { PAGE_COUNT, pageDataUrl, pageFontUrl, surahPages } from '@/features/quran/lib/mushaf'
 import { isNativeApp } from '@/shared/utils/platform'
 
 // Layout and font share one cache so a stored page always opens offline; rename it only if the files change.
 const CACHE_NAME = 'mushaf-v2'
-// Migration: mushaf-v1 held V2 fonts and layouts that don't match V4, so it's deleted on start.
+// Migration: mushaf-v1 held V2 fonts and layouts that don't match V4.
 const OLD_CACHES = ['mushaf-v1']
 
 // The Android app packs every page, so nothing is downloaded or cached there.
 const packaged = isNativeApp
-const PAGE_COUNT = 604
 
 const hasCacheStorage = () => !packaged && typeof caches !== 'undefined'
 const openCache = () => (hasCacheStorage() ? caches.open(CACHE_NAME).catch(() => null) : Promise.resolve(null))
+
+export const dropOldCaches = () =>
+  hasCacheStorage() ? Promise.all(OLD_CACHES.map((name) => caches.delete(name).catch(() => {}))) : Promise.resolve()
 
 export const storedPages = reactive(new Set(packaged ? Array.from({ length: PAGE_COUNT }, (_, i) => i + 1) : []))
 
@@ -22,7 +24,6 @@ let scanned = null
 
 export function scanStoredPages() {
   scanned ??= (async () => {
-    if (hasCacheStorage()) await Promise.all(OLD_CACHES.map((name) => caches.delete(name).catch(() => {})))
     const cache = await openCache()
     if (!cache) return
     const urls = new Set((await cache.keys()).map((request) => request.url))

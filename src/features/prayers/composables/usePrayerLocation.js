@@ -1,12 +1,11 @@
 import { toast } from 'vue-sonner'
 import { usePrayersStore } from '@/features/prayers/store'
+import { LOCATION_ERRORS } from '@/shared/utils/geolocation'
 
-const GEO_ERROR_MESSAGES = {
-  1: 'تم رفض إذن الوصول للموقع. يمكنك تفعيله من إعدادات المتصفح.',
-  2: 'الموقع غير متاح حالياً. يمكنك المحاولة مرة أخرى.',
-  3: 'فشل في تحديد الموقع. يمكنك المحاولة مرة أخرى.',
+const errorMessage = (code) => {
+  if (code === 1) return `${LOCATION_ERRORS[1]}. يمكنك تفعيله من إعدادات المتصفح.`
+  return `${LOCATION_ERRORS[code] ?? 'حدث خطأ أثناء تحديد الموقع'}. يمكنك المحاولة مرة أخرى.`
 }
-const GEO_ERROR_FALLBACK = 'حدث خطأ أثناء تحديد الموقع. يمكنك المحاولة مرة أخرى.'
 
 export function usePrayerLocation() {
   const store = usePrayersStore()
@@ -17,7 +16,7 @@ export function usePrayerLocation() {
     if (result.ok) {
       toast.success('تم تحديد الموقع بنجاح.')
     } else {
-      toast.error(GEO_ERROR_MESSAGES[result.code] || GEO_ERROR_FALLBACK)
+      toast.error(errorMessage(result.code))
     }
 
     return result

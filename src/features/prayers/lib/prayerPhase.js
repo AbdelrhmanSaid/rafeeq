@@ -1,4 +1,4 @@
-export const PRAYER_SEQUENCE = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']
+const PRAYER_SEQUENCE = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']
 
 export function getPreviousPrayerKey(key) {
   const index = PRAYER_SEQUENCE.indexOf(key)

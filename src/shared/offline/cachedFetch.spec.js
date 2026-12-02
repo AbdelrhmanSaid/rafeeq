@@ -12,15 +12,24 @@ function fakeOffline(initial = {}) {
 }
 
 describe('cachedFetch', () => {
-  it('returns the cached value without invoking the fetcher', async () => {
-    const offline = fakeOffline({ 1: { cached: true } })
-    const fetcher = vi.fn()
+  it('returns the cached value at once, and refreshes it for the next call', async () => {
+    const offline = fakeOffline({ 1: { text: 'old' } })
+    const fetcher = vi.fn(async () => ({ text: 'corrected' }))
 
-    const result = await cachedFetch(offline, 1, fetcher)
+    expect(await cachedFetch(offline, 1, fetcher)).toEqual({ text: 'old' })
+    await vi.waitFor(() => expect(offline.save).toHaveBeenCalled())
+    expect(await cachedFetch(offline, 1, fetcher)).toEqual({ text: 'corrected' })
+  })
 
-    expect(result).toEqual({ cached: true })
-    expect(fetcher).not.toHaveBeenCalled()
-    expect(offline.save).not.toHaveBeenCalled()
+  it('keeps the cached value when the refresh fails', async () => {
+    const offline = fakeOffline({ 1: { text: 'old' } })
+    const fetcher = vi.fn(async () => {
+      throw new TypeError('offline')
+    })
+
+    expect(await cachedFetch(offline, 1, fetcher)).toEqual({ text: 'old' })
+    await Promise.resolve()
+    expect(await cachedFetch(offline, 1, fetcher)).toEqual({ text: 'old' })
   })
 
   it('fetches, caches, and returns on a cache miss', async () => {

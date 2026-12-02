@@ -6,14 +6,15 @@ import TabBar from '@/layout/TabBar.vue'
 import Footer from '@/layout/Footer.vue'
 import InstallBanner from '@/app/pwa/InstallBanner.vue'
 import { computed, onMounted, watch } from 'vue'
-import { useOnline } from '@vueuse/core'
+import { until, useOnline } from '@vueuse/core'
 import { Toaster, toast } from 'vue-sonner'
 import { useThemeStore } from '@/app/stores/theme'
 import { useAppStore } from '@/app/stores/app'
 import { useRadioNotifications } from '@/features/radio/composables/useRadioNotifications'
 import { registerSW } from 'virtual:pwa-register'
-import { hasMushafDownloads } from '@/features/quran/lib/mushafStorage'
+import { dropOldCaches, hasMushafDownloads } from '@/features/quran/lib/mushafStorage'
 import { isNativeApp } from '@/shared/utils/platform'
+import { mediaPlaying } from '@/shared/utils/mediaSession'
 
 const themeStore = useThemeStore()
 const appStore = useAppStore()
@@ -38,6 +39,7 @@ let hasReloadedForUpdate = false
 
 // Starting the downloads store re-downloads any offline surah whose pages were evicted.
 onMounted(() => {
+  dropOldCaches()
   if (isEmbedRoute.value || !hasMushafDownloads()) return
   import('@/features/downloads/store').then(({ useDownloadStore }) => useDownloadStore()).catch(() => {})
 })
@@ -50,7 +52,10 @@ const updateSW = isNativeApp
         if (isEmbedRoute.value || appStore.autoUpdateServiceWorker) {
           if (hasReloadedForUpdate) return
           hasReloadedForUpdate = true
-          updateSW(true)
+          // The reload would cut off the radio or a recitation, so it waits for them to stop.
+          until(mediaPlaying)
+            .toBe(false)
+            .then(() => updateSW(true))
           return
         }
 

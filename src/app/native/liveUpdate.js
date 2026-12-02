@@ -2,7 +2,7 @@ import { LiveUpdate } from '@capawesome/capacitor-live-update'
 import { appBuild, PUBLIC_ORIGIN } from '@/shared/utils/platform'
 
 // Published by every web deploy; bundle URLs in it are relative to it.
-export const LATEST_URL = `${PUBLIC_ORIGIN}/app-update/latest.json`
+const LATEST_URL = `${PUBLIC_ORIGIN}/app-update/latest.json`
 
 // Bundles that were rolled back on this device are never applied again.
 const BLOCKED_KEY = 'live-update-blocked'

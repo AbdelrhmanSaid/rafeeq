@@ -76,7 +76,7 @@ const radiosList = Object.entries(radiosData).map(([slug, station]) => ({
 
       <template #actions="{ item }">
         <button
-          v-if="store.station === item.url"
+          v-if="store.station === item.url && store.status !== 'paused'"
           type="button"
           class="btn btn-flat btn-icon"
           :aria-label="`إيقاف ${item.title}`"

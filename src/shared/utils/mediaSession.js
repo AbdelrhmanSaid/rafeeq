@@ -1,3 +1,5 @@
+import { ref } from 'vue'
+
 const ARTWORK = [
   { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
   { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -65,7 +67,11 @@ export function setMediaHandlers(handlers = {}) {
   }
 }
 
+// Whether the radio or a recitation is sounding, for whatever must not cut it off.
+export const mediaPlaying = ref(false)
+
 export function setMediaPlaybackState(state) {
+  mediaPlaying.value = state === 'playing'
   if (nativeSession) {
     onNative((s) => s.setPlaybackState({ playbackState: state }))
     return
@@ -75,6 +81,7 @@ export function setMediaPlaybackState(state) {
 }
 
 export function clearMediaSession() {
+  mediaPlaying.value = false
   if (nativeSession) {
     setMediaHandlers({})
     setMediaPlaybackState('none')

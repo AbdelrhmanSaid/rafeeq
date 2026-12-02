@@ -30,6 +30,8 @@ export const isVerse = (surah, ayah) =>
 
 const ayahsBefore = surahs.reduce((offsets, surah) => [...offsets, offsets.at(-1) + surah.numberOfAyahs], [0])
 
+export const AYAH_COUNT = ayahsBefore.at(-1)
+
 export const ayahIndex = (surah, ayah) => ayahsBefore[surah - 1] + ayah
 
 export function verseAt(index) {

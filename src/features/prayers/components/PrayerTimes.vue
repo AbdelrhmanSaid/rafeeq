@@ -2,14 +2,13 @@
 import { computed } from 'vue'
 import { usePrayersStore } from '@/features/prayers/store'
 import { usePrayerLocation } from '@/features/prayers/composables/usePrayerLocation'
+import { usePrayerDay } from '@/features/prayers/composables/usePrayerDay'
 import { formatDate, useNow } from '@vueuse/core'
 
 import LoadingState from '@/shared/ui/LoadingState.vue'
 import { formatTime, toArabicNumerals } from '@/shared/utils/arabic'
-import { calculatePrayerTimes } from '@/features/prayers/lib/prayerTimes'
 import { getHijriDate } from '@/features/prayers/lib/hijri'
 import { getNextPrayerKey, getPreviousPrayerKey, getPrayerPhase } from '@/features/prayers/lib/prayerPhase'
-import { isCoordinate } from '@/features/prayers/lib/coordinates'
 import { IconMapPin } from '@tabler/icons-vue'
 
 import PrayerIcon from '@/features/prayers/components/icons/PrayerIcon.vue'
@@ -23,10 +22,6 @@ const props = defineProps({
 const hasPropsCoords = computed(() => props.lat != null && props.long != null)
 
 const now = useNow({ interval: 1000 })
-
-// A local-date string only changes at midnight, so the times below are recomputed once a day.
-const today = computed(() => formatDate(now.value, 'YYYY-MM-DD'))
-const todayDate = computed(() => new Date(`${today.value}T00:00:00`))
 
 const timingsMap = {
   Fajr: { label: 'الفجر', icon: 'fajr' },
@@ -43,17 +38,7 @@ const { detect } = usePrayerLocation()
 const latitude = computed(() => (hasPropsCoords.value ? props.lat : store.latitude))
 const longitude = computed(() => (hasPropsCoords.value ? props.long : store.longitude))
 
-const hasCoords = computed(() => isCoordinate(latitude.value) && isCoordinate(longitude.value))
-
-const timingsFor = (date) =>
-  calculatePrayerTimes({
-    latitude: latitude.value,
-    longitude: longitude.value,
-    date,
-    ...store.calculationSettings,
-  })
-
-const timings = computed(() => (hasCoords.value ? timingsFor(todayDate.value) : null))
+const { hasCoords, todayDate, date: prayerDate, timings, timingsFor } = usePrayerDay(now, latitude, longitude)
 
 const formatShortTiming = (time) => toArabicNumerals(formatDate(new Date(time), 'h:mm'))
 
@@ -83,11 +68,11 @@ const phases = computed(() => {
 const nextPrayerAt = computed(() => {
   const key = nextPrayerKey.value
   if (!timings.value || !key) return null
-  const today = new Date(timings.value[key])
-  if (today >= now.value) return today
-  const tomorrow = new Date(todayDate.value)
-  tomorrow.setDate(tomorrow.getDate() + 1)
-  return new Date(timingsFor(tomorrow)[key])
+  const time = new Date(timings.value[key])
+  if (time >= now.value) return time
+  const nextDay = new Date(prayerDate.value)
+  nextDay.setDate(nextDay.getDate() + 1)
+  return new Date(timingsFor(nextDay)[key])
 })
 
 const remainingTime = computed(() => (nextPrayerAt.value ? formatTime((nextPrayerAt.value - now.value) / 1000) : null))

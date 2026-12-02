@@ -16,6 +16,7 @@ import { useMushafRecitation } from '@/features/quran/composables/useMushafRecit
 import { useReaderBackground } from '@/features/quran/composables/useReaderBackground'
 import { keepPagesNear, loadPage } from '@/features/quran/lib/mushafStorage'
 import {
+  AYAH_COUNT,
   PAGE_COUNT,
   ayahIndex,
   clampPage,
@@ -101,15 +102,17 @@ function turnTo(page) {
   moveTrack((page - current.value) * pageWidth(), true)
   const stop = () => {
     clearTimeout(fallback)
-    track.value?.removeEventListener('transitionend', done)
+    track.value?.removeEventListener('transitionend', onTransitionEnd)
     finishTurn = cancelTurn = null
   }
   const done = () => {
     stop()
     settleOn(page)
   }
+  // Transitions inside the pages, like an ayah's highlight, bubble up to the track.
+  const onTransitionEnd = (event) => event.target === track.value && event.propertyName === 'transform' && done()
   const fallback = setTimeout(done, 400)
-  track.value?.addEventListener('transitionend', done, { once: true })
+  track.value?.addEventListener('transitionend', onTransitionEnd)
   finishTurn = done
   cancelTurn = stop
 }
@@ -450,7 +453,7 @@ usePageMeta(() => ({
     <TafseerSheet
       :ayah="tafseerAyah"
       :has-prev="!!tafseerAyah && tafseerAyah.number > 1"
-      :has-next="!!tafseerAyah && tafseerAyah.number < 6236"
+      :has-next="!!tafseerAyah && tafseerAyah.number < AYAH_COUNT"
       @prev="stepTafseer(-1)"
       @next="stepTafseer(1)"
       @close="tafseerAyah = null"

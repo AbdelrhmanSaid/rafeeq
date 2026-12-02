@@ -73,6 +73,23 @@ describe('QuranReaderView', () => {
     expect(router.currentRoute.value.params.page).toBe('104')
   })
 
+  it("keeps sliding when a transition inside the page ends, like an ayah's highlight", async () => {
+    let router
+    ;({ wrapper, router } = await open('/quran/page/100'))
+    const track = wrapper.find('.reader__track').element
+    const ended = (target, propertyName) =>
+      target.dispatchEvent(Object.assign(new Event('transitionend', { bubbles: true }), { propertyName }))
+
+    press('ArrowLeft')
+    ended(wrapper.find('.page-stub').element, 'background-color')
+    await flushPromises()
+    expect(router.currentRoute.value.params.page).toBe('100')
+
+    ended(track, 'transform')
+    await flushPromises()
+    expect(router.currentRoute.value.params.page).toBe('101')
+  })
+
   it('corrects an address past either end to the page shown', async () => {
     let router
     ;({ wrapper, router } = await open('/quran/page/0'))

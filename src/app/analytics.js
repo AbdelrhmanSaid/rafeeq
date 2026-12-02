@@ -26,8 +26,11 @@ const loadTracker = () => {
       window.dataLayer.push(arguments)
     }
     window.gtag('js', new Date())
-    if (isNativeApp) window.gtag('config', measurementId, { page_location: currentUrl() })
-    else window.gtag('config', measurementId)
+    // The router reports every page view, the first included.
+    window.gtag('config', measurementId, {
+      send_page_view: false,
+      ...(isNativeApp && { page_location: currentUrl() }),
+    })
 
     const script = document.createElement('script')
     script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`

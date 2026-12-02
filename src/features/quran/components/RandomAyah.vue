@@ -14,6 +14,7 @@ import {
   IconBook2,
 } from '@tabler/icons-vue'
 import { useReconnectExecute } from '@/shared/composables/useReconnectExecute'
+import { useRadioStore } from '@/features/radio/store'
 
 import LoadingState from '@/shared/ui/LoadingState.vue'
 import ErrorState from '@/shared/ui/ErrorState.vue'
@@ -21,6 +22,7 @@ import OfflineState from '@/shared/ui/OfflineState.vue'
 import TafseerSheet from '@/features/quran/components/TafseerSheet.vue'
 
 const online = useOnline()
+const radioStore = useRadioStore()
 
 const TOTAL_AYAHS = 6236
 const current = ref(Math.floor(Math.random() * TOTAL_AYAHS) + 1)
@@ -86,6 +88,7 @@ async function toggleAyahPlayback() {
   }
 
   try {
+    if (radioStore.station) radioStore.stop()
     await audio.play()
   } catch {
     toast.error('تعذر تشغيل التلاوة، برجاء المحاولة مرة أخرى')
