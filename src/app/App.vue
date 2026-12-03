@@ -4,6 +4,7 @@ import AppBar from '@/layout/AppBar.vue'
 import TopNav from '@/layout/TopNav.vue'
 import TabBar from '@/layout/TabBar.vue'
 import Footer from '@/layout/Footer.vue'
+import { chrome } from '@/layout/chrome'
 import InstallBanner from '@/app/pwa/InstallBanner.vue'
 import { computed, onMounted, watch } from 'vue'
 import { until, useOnline } from '@vueuse/core'
@@ -81,7 +82,7 @@ const updateSW = isNativeApp
       <RouterView />
     </div>
 
-    <Footer class="d-none d-lg-block" v-if="!isEmbedRoute" />
+    <Footer class="d-none d-lg-block" v-if="!isEmbedRoute && !chrome.overlay" />
 
     <TabBar class="d-lg-none" v-if="!isEmbedRoute" />
 
