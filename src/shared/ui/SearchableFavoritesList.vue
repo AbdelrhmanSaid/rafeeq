@@ -1,8 +1,9 @@
 <script setup>
-import { computed, useTemplateRef } from 'vue'
-import { IconHeart, IconHeartFilled, IconSearch, IconX } from '@tabler/icons-vue'
+import { computed } from 'vue'
+import { IconHeart, IconHeartFilled, IconSearch } from '@tabler/icons-vue'
 import { useFavorites } from '@/shared/composables/useFavorites'
 import { useSearch } from '@/shared/composables/useSearch'
+import SearchField from '@/shared/ui/SearchField.vue'
 import StatePanel from '@/shared/ui/StatePanel.vue'
 
 const props = defineProps({
@@ -22,7 +23,6 @@ const props = defineProps({
 const search = defineModel('search', { type: String, default: '' })
 const { filtered } = useSearch(() => props.items, props.searchKeys, search)
 const { isFavorite, toggleFavorite, filterFavorites } = useFavorites(props.favoritesKey)
-const input = useTemplateRef('input')
 
 const getKey = (item) => item[props.itemKey]
 const favorites = filterFavorites(filtered, getKey)
@@ -39,29 +39,10 @@ const sections = computed(() => {
     .map((group) => ({ ...group, items: filtered.value.filter((item) => item.category === group.key) }))
     .filter((group) => group.items.length)
 })
-
-const clearSearch = () => {
-  search.value = ''
-  input.value?.focus()
-}
 </script>
 
 <template>
-  <div class="search-field mb-3">
-    <IconSearch class="search-field__icon" size="1.15rem" aria-hidden="true" />
-    <input
-      ref="input"
-      v-model="search"
-      :type="searchType"
-      class="form-control search-field__input"
-      :class="{ 'has-clear': search }"
-      :placeholder="placeholder"
-      :aria-label="label"
-    />
-    <button v-if="search" type="button" class="search-field__clear" aria-label="مسح البحث" @click="clearSearch">
-      <IconX size="1rem" aria-hidden="true" />
-    </button>
-  </div>
+  <SearchField v-model="search" class="mb-3" :type="searchType" :placeholder="placeholder" :label="label" />
 
   <slot name="before-list" :search="search" />
 
@@ -136,52 +117,6 @@ const clearSearch = () => {
 </template>
 
 <style lang="scss" scoped>
-.search-field__input {
-  &::-webkit-search-cancel-button {
-    -webkit-appearance: none;
-    appearance: none;
-  }
-
-  &.has-clear {
-    padding-inline-end: 2.75rem;
-  }
-}
-
-.search-field__clear {
-  position: absolute;
-  top: 50%;
-  inset-inline-end: 0.25rem;
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--bs-secondary-color);
-  transform: translateY(-50%);
-
-  &::before {
-    content: '';
-    position: absolute;
-    width: 1.375rem;
-    height: 1.375rem;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--bs-body-color) 12%, transparent);
-  }
-
-  svg {
-    position: relative;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      color: var(--bs-body-color);
-    }
-  }
-}
-
 .fav-row {
   --bs-list-group-action-color: var(--bs-body-color);
   padding-block: 0.375rem;

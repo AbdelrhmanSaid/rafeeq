@@ -1,16 +1,15 @@
 <script setup>
 import { ref } from 'vue'
 import { onLongPress } from '@vueuse/core'
-import { IconDownload, IconShare3, IconCopy, IconRestore } from '@tabler/icons-vue'
-import { exportComponent } from '@/features/azkar/lib/exportImage'
-import { toast } from 'vue-sonner'
+import { IconDownload, IconPhotoShare, IconShare3, IconCopy, IconRestore } from '@tabler/icons-vue'
 import { toArabicNumerals } from '@/shared/utils/arabic'
+import { useContentActions } from '@/shared/composables/useContentActions'
 import { useIsMobile } from '@/shared/composables/useIsMobile'
 import { useZekrScroll } from '@/features/azkar/composables/useZekrScroll'
 import { useZekrVibration } from '@/features/azkar/composables/useZekrVibration'
+import { repeatLabel } from '@/features/azkar/lib/repeatLabel'
 
 import BottomSheet from '@/shared/ui/BottomSheet.vue'
-import ZekrImage from './ZekrImage.vue'
 
 const props = defineProps({
   text: {
@@ -92,41 +91,26 @@ onLongPress(
   { distanceThreshold: 10, onMouseUp: () => setTimeout(() => (longPressed = false), 100) },
 )
 
-const exportAsImage = () => {
-  showActions.value = false
-  toast.promise(
-    async () => {
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-      return exportComponent(ZekrImage, props, 'zekr', { expectedWidth: 512 })
+const {
+  copy: copyZekr,
+  share: shareZekr,
+  downloadImage: exportAsImage,
+  shareImage: shareAsImage,
+} = useContentActions({
+  text: () => props.text,
+  title: 'رفيق',
+  label: 'الذكر',
+  onAction: () => (showActions.value = false),
+  image: () => ({
+    filePrefix: 'zekr',
+    props: {
+      text: props.text,
+      source: props.reference ?? '',
+      note: props.benefit ?? '',
+      badge: `يُردَّد ${repeatLabel(props.repeat)}`,
     },
-    {
-      loading: 'جاري التصدير...',
-      success: 'تم تصدير الصورة بنجاح',
-      error: 'حدث خطأ أثناء تصدير الصورة',
-    },
-  )
-}
-
-const shareZekr = async () => {
-  if (!navigator.share) return copyZekr()
-
-  showActions.value = false
-  try {
-    await navigator.share({ title: 'رفيق', text: props.text })
-    toast.success('تم مشاركة الذكر بنجاح')
-  } catch (e) {
-    if (e?.name !== 'AbortError') toast.error('حدث خطأ أثناء مشاركة الذكر')
-  }
-}
-
-function copyZekr() {
-  showActions.value = false
-  toast.promise(() => navigator.clipboard.writeText(props.text), {
-    loading: 'جاري النسخ...',
-    success: 'تم نسخ الذكر بنجاح',
-    error: 'حدث خطأ أثناء نسخ الذكر',
-  })
-}
+  }),
+})
 </script>
 
 <template>
@@ -178,19 +162,25 @@ function copyZekr() {
 
           <ul class="dropdown-menu dropdown-menu-end">
             <li>
-              <button class="dropdown-item d-flex align-items-center gap-2" @click="exportAsImage">
-                <IconDownload size="18" />
-                <span>تنزيل</span>
-              </button>
-            </li>
-            <li>
-              <button class="dropdown-item d-flex align-items-center gap-2" @click="shareZekr">
+              <button type="button" class="dropdown-item d-flex align-items-center gap-2" @click="shareZekr">
                 <IconShare3 size="18" />
                 <span>مشاركة</span>
               </button>
             </li>
             <li>
-              <button class="dropdown-item d-flex align-items-center gap-2" @click="copyZekr">
+              <button type="button" class="dropdown-item d-flex align-items-center gap-2" @click="shareAsImage">
+                <IconPhotoShare size="18" />
+                <span>مشاركة كصورة</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="dropdown-item d-flex align-items-center gap-2" @click="exportAsImage">
+                <IconDownload size="18" />
+                <span>تنزيل كصورة</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="dropdown-item d-flex align-items-center gap-2" @click="copyZekr">
                 <IconCopy size="18" />
                 <span>نسخ</span>
               </button>
@@ -201,15 +191,21 @@ function copyZekr() {
         <BottomSheet :show="showActions" title="خيارات الذكر" @close="showActions = false">
           <ul class="bottom-sheet-list">
             <li>
-              <button type="button" class="bottom-sheet-item" @click="exportAsImage">
-                <IconDownload size="20" />
-                <span>تنزيل كصورة</span>
-              </button>
-            </li>
-            <li>
               <button type="button" class="bottom-sheet-item" @click="shareZekr">
                 <IconShare3 size="20" />
                 <span>مشاركة</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="bottom-sheet-item" @click="shareAsImage">
+                <IconPhotoShare size="20" />
+                <span>مشاركة كصورة</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="bottom-sheet-item" @click="exportAsImage">
+                <IconDownload size="20" />
+                <span>تنزيل كصورة</span>
               </button>
             </li>
             <li>

@@ -3,8 +3,18 @@ import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import ZekrCard from '@/features/azkar/components/ZekrCard.vue'
 
-const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), promise: vi.fn((fn) => fn()) }))
+const toast = vi.hoisted(() => ({
+  success: vi.fn(),
+  error: vi.fn(),
+  loading: vi.fn(() => 'loading-id'),
+  dismiss: vi.fn(),
+  promise: vi.fn((fn) => fn()),
+}))
 vi.mock('vue-sonner', () => ({ toast }))
+
+const exportComponent = vi.hoisted(() => vi.fn().mockResolvedValue(true))
+const shareComponentImage = vi.hoisted(() => vi.fn().mockResolvedValue('shared'))
+vi.mock('@/shared/utils/exportImage', () => ({ exportComponent, shareComponentImage }))
 
 // A real ref: a plain { value } object isn't unwrapped in the template and would read as truthy (phone layout).
 vi.mock('@/shared/composables/useIsMobile', async () => {
@@ -46,6 +56,8 @@ describe('ZekrCard', () => {
     vibrateOnFinish.mockClear()
     scrollToNextZekr.mockClear()
     Object.values(toast).forEach((fn) => fn.mockClear())
+    exportComponent.mockReset().mockResolvedValue(true)
+    shareComponentImage.mockReset().mockResolvedValue('shared')
     vi.unstubAllGlobals()
   })
 
@@ -121,7 +133,7 @@ describe('ZekrCard', () => {
     document.addEventListener('click', onDocumentClick)
     document.body.appendChild(wrapper.element)
 
-    await wrapper.findAll('.dropdown-item')[2].trigger('click')
+    await wrapper.findAll('.dropdown-item')[3].trigger('click')
 
     expect(counts[0] ?? 0).toBe(0)
     expect(onDocumentClick).toHaveBeenCalled()
@@ -133,7 +145,7 @@ describe('ZekrCard', () => {
     vi.stubGlobal('navigator', { ...navigator, share: vi.fn().mockRejectedValue(abort) })
     const { wrapper } = mountCard(1)
 
-    await wrapper.findAll('.dropdown-item')[1].trigger('click')
+    await wrapper.findAll('.dropdown-item')[0].trigger('click')
     await new Promise((resolve) => setTimeout(resolve))
 
     expect(toast.error).not.toHaveBeenCalled()
@@ -144,7 +156,7 @@ describe('ZekrCard', () => {
     vi.stubGlobal('navigator', { ...navigator, share: vi.fn().mockRejectedValue(new Error('boom')) })
     const { wrapper } = mountCard(1)
 
-    await wrapper.findAll('.dropdown-item')[1].trigger('click')
+    await wrapper.findAll('.dropdown-item')[0].trigger('click')
     await new Promise((resolve) => setTimeout(resolve))
 
     expect(toast.error).toHaveBeenCalledTimes(1)
@@ -155,9 +167,30 @@ describe('ZekrCard', () => {
     vi.stubGlobal('navigator', { ...navigator, share: undefined, clipboard: { writeText } })
     const { wrapper } = mountCard(1)
 
-    await wrapper.findAll('.dropdown-item')[1].trigger('click')
+    await wrapper.findAll('.dropdown-item')[0].trigger('click')
 
     expect(writeText).toHaveBeenCalledWith('ذكر')
     expect(toast.promise.mock.calls[0][1].success).toBe('تم نسخ الذكر بنجاح')
+  })
+
+  it('exports and shares the zekr as a QuoteImage', async () => {
+    const { wrapper } = mountCard(3)
+
+    await wrapper.findAll('.dropdown-item')[1].trigger('click')
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(shareComponentImage).toHaveBeenCalledWith(
+      expect.anything(),
+      { text: 'ذكر', source: '', note: '', badge: 'يُردَّد ٣ مرات' },
+      'zekr',
+      { title: 'رفيق', expectedWidth: 512 },
+    )
+
+    await wrapper.findAll('.dropdown-item')[2].trigger('click')
+    expect(exportComponent).toHaveBeenCalledWith(
+      expect.anything(),
+      { text: 'ذكر', source: '', note: '', badge: 'يُردَّد ٣ مرات' },
+      'zekr',
+      { expectedWidth: 512 },
+    )
   })
 })

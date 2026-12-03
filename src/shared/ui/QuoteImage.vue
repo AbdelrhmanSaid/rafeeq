@@ -1,22 +1,23 @@
 <script setup>
 import { computed } from 'vue'
 import Logo from '@/shared/ui/Logo.vue'
-import { repeatLabel } from '@/features/azkar/lib/repeatLabel'
 
 const props = defineProps({
   text: {
     type: String,
     required: true,
   },
-  repeat: {
-    type: Number,
-    required: true,
-  },
-  reference: {
+  source: {
     type: String,
+    default: '',
   },
-  benefit: {
+  note: {
     type: String,
+    default: '',
+  },
+  badge: {
+    type: String,
+    default: '',
   },
 })
 
@@ -28,11 +29,11 @@ const primary = (alpha) => `rgba(${primaryRgb}, ${alpha})`
 
 const textSize = computed(() => {
   const len = props.text.length
-  if (len <= 60) return { fontSize: '30px', lineHeight: 2.1 }
-  if (len <= 160) return { fontSize: '26px', lineHeight: 2.05 }
-  if (len <= 320) return { fontSize: '23px', lineHeight: 2 }
-  if (len <= 600) return { fontSize: '20px', lineHeight: 1.95 }
-  return { fontSize: '18px', lineHeight: 1.9 }
+  if (len <= 70) return { fontSize: '29px', lineHeight: 2.1 }
+  if (len <= 170) return { fontSize: '25px', lineHeight: 2.05 }
+  if (len <= 340) return { fontSize: '22px', lineHeight: 2 }
+  if (len <= 620) return { fontSize: '19px', lineHeight: 1.95 }
+  return { fontSize: '17px', lineHeight: 1.85 }
 })
 
 // Inline styles avoid stale scoped-CSS hashes. Use only html2canvas-safe CSS here.
@@ -135,7 +136,7 @@ const st = {
     padding: '6px 0',
     boxSizing: 'border-box',
   },
-  zekrText: {
+  quoteText: {
     color: '#2b2521',
     margin: '0',
     maxWidth: '400px',
@@ -145,7 +146,7 @@ const st = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    margin: '18px 0 14px',
+    margin: '18px 0 12px',
   },
   dividerRule: {
     width: '56px',
@@ -159,24 +160,25 @@ const st = {
     background: primary(0.55),
     transform: 'rotate(45deg)',
   },
-  reference: {
+  source: {
     color: primaryColor,
     fontSize: '15px',
     fontWeight: 600,
     lineHeight: 1.8,
     margin: '0 0 4px',
+    maxWidth: '380px',
   },
-  benefit: {
+  note: {
     color: '#6e665d',
     fontSize: '13.5px',
-    lineHeight: 1.9,
+    lineHeight: 1.85,
     margin: '0',
     maxWidth: '380px',
   },
-  repeatPill: {
+  badgePill: {
     display: 'inline-flex',
     alignItems: 'center',
-    marginTop: '22px',
+    marginTop: '18px',
     padding: '8px 20px',
     borderRadius: '50px',
     background: primary(0.07),
@@ -207,7 +209,7 @@ const st = {
 </script>
 
 <template>
-  <div class="zekr-export" dir="rtl" lang="ar" data-bs-theme="light" :style="st.root">
+  <div class="quote-export" dir="rtl" lang="ar" data-bs-theme="light" :style="st.root">
     <div :style="st.frameOuter">
       <div :style="st.frameInner">
         <span :style="[st.corner, st.cornerTl]"><span :style="st.cornerDiamond"></span></span>
@@ -225,22 +227,22 @@ const st = {
         </div>
 
         <div :style="st.textZone">
-          <p class="font-quran" :style="[st.zekrText, textSize]">{{ text }}</p>
+          <p class="font-quran" :style="[st.quoteText, textSize]">{{ text }}</p>
         </div>
 
-        <template v-if="reference || benefit">
+        <template v-if="source || note">
           <div :style="st.dividerRow">
             <span :style="st.dividerRule"></span>
             <span :style="st.dividerDiamond"></span>
             <span :style="st.dividerRule"></span>
           </div>
-          <p v-if="reference" :style="st.reference">{{ reference }}</p>
-          <p v-if="benefit" :style="st.benefit">{{ benefit }}</p>
+          <p v-if="source" :style="st.source">{{ source }}</p>
+          <p v-if="note" :style="st.note">{{ note }}</p>
         </template>
 
-        <div :style="st.repeatPill">
+        <div v-if="badge" :style="st.badgePill">
           <span :style="st.pillDiamond"></span>
-          <span :style="st.pillLabel">يُردَّد {{ repeatLabel(repeat) }}</span>
+          <span :style="st.pillLabel">{{ badge }}</span>
           <span :style="st.pillDiamond"></span>
         </div>
       </div>

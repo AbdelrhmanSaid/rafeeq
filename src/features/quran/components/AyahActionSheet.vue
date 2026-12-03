@@ -1,8 +1,17 @@
 <script setup>
 import { computed } from 'vue'
-import { toast } from 'vue-sonner'
-import { IconPlayerPlay, IconBook2, IconCopy, IconShare3, IconBookmarkOff, IconCheck } from '@tabler/icons-vue'
+import {
+  IconPlayerPlay,
+  IconBook2,
+  IconCopy,
+  IconDownload,
+  IconPhotoShare,
+  IconShare3,
+  IconBookmarkOff,
+  IconCheck,
+} from '@tabler/icons-vue'
 import { toArabicNumerals } from '@/shared/utils/arabic'
+import { useContentActions } from '@/shared/composables/useContentActions'
 import { BOOKMARK_COLORS } from '@/features/quran/composables/useQuranBookmarks'
 import BottomSheet from '@/shared/ui/BottomSheet.vue'
 
@@ -23,33 +32,22 @@ const emitAndClose = (event, value) => {
   emit('close')
 }
 
-const copy = () => {
-  const text = shareText.value
-  emit('close')
-  toast.promise(() => navigator.clipboard.writeText(text), {
-    loading: 'جاري النسخ...',
-    success: 'تم نسخ الآية بنجاح',
-    error: 'حدث خطأ أثناء نسخ الآية',
-  })
-}
-
-// The share sheet reports its own result; dismissing it isn't an error.
-const share = async () => {
-  const text = shareText.value
-  emit('close')
-  if (!navigator.share) {
-    toast.promise(() => navigator.clipboard.writeText(text), {
-      success: 'تم نسخ الآية للمشاركة',
-      error: 'حدث خطأ أثناء مشاركة الآية',
-    })
-    return
-  }
-  try {
-    await navigator.share({ title: 'رفيق', text })
-  } catch (error) {
-    if (error?.name !== 'AbortError') toast.error('حدث خطأ أثناء مشاركة الآية')
-  }
-}
+const { copy, share, downloadImage, shareImage } = useContentActions({
+  text: shareText,
+  title,
+  label: 'الآية',
+  onAction: () => emit('close'),
+  image: () =>
+    props.ayah
+      ? {
+          filePrefix: 'ayah',
+          props: {
+            text: props.ayah.text,
+            source: title.value,
+          },
+        }
+      : null,
+})
 </script>
 
 <template>
@@ -94,15 +92,27 @@ const share = async () => {
       </li>
       <li role="separator" class="bottom-sheet-separator"></li>
       <li>
-        <button type="button" class="bottom-sheet-item" @click="copy">
-          <IconCopy size="20" />
-          <span>نسخ</span>
-        </button>
-      </li>
-      <li>
         <button type="button" class="bottom-sheet-item" @click="share">
           <IconShare3 size="20" />
           <span>مشاركة</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="bottom-sheet-item" @click="shareImage">
+          <IconPhotoShare size="20" />
+          <span>مشاركة كصورة</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="bottom-sheet-item" @click="downloadImage">
+          <IconDownload size="20" />
+          <span>تنزيل كصورة</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="bottom-sheet-item" @click="copy">
+          <IconCopy size="20" />
+          <span>نسخ</span>
         </button>
       </li>
     </ul>
