@@ -1,11 +1,12 @@
 <script setup>
-import { computed, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { refDebounced, useOnline } from '@vueuse/core'
-import { IconBook, IconHeart, IconLoader2, IconSearch, IconX } from '@tabler/icons-vue'
+import { IconBook, IconHeart, IconLoader2, IconSearch } from '@tabler/icons-vue'
 
 import Page from '@/layout/Page.vue'
 import Heading from '@/shared/ui/Heading.vue'
+import SearchField from '@/shared/ui/SearchField.vue'
 import LoadingState from '@/shared/ui/LoadingState.vue'
 import ErrorState from '@/shared/ui/ErrorState.vue'
 import OfflineState from '@/shared/ui/OfflineState.vue'
@@ -13,28 +14,17 @@ import StatePanel from '@/shared/ui/StatePanel.vue'
 import HadithCard from '@/features/hadith/components/HadithCard.vue'
 
 import books from '@/features/hadith/data/books.js'
-import { fetchBook, fetchFavoriteHadiths } from '@/features/hadith/api'
-import {
-  formatHadithCount,
-  getChapter,
-  getHadithGrade,
-  hadithKey,
-  indexBookHadiths,
-  isHadithSearchQuery,
-  searchHadiths,
-} from '@/features/hadith/lib/hadith'
+import { fetchFavoriteHadiths } from '@/features/hadith/api'
+import { formatHadithCount, hadithKey } from '@/features/hadith/lib/hadith'
+import { useHadithSearch } from '@/features/hadith/composables/useHadithSearch'
 import { useFavorites } from '@/shared/composables/useFavorites'
 import { useReconnectExecute } from '@/shared/composables/useReconnectExecute'
 import { toArabicNumerals } from '@/shared/utils/arabic'
 import { STORAGE_KEYS } from '@/shared/constants/storageKeys'
 
-const PAGE_SIZE = 30
-const bookIndexCache = new Map()
-
 const route = useRoute()
 const online = useOnline()
 const nav = useTemplateRef('nav')
-const searchInput = useTemplateRef('searchInput')
 
 onMounted(async () => {
   await document.fonts?.ready
@@ -53,94 +43,13 @@ const activeBook = computed(() => books.find((book) => book.slug === activeTab.v
 
 const hadithQuery = ref('')
 const debouncedQuery = refDebounced(hadithQuery, 200)
-const isSearchingHadiths = computed(() => isHadithSearchQuery(debouncedQuery.value))
+const search = reactive(useHadithSearch(debouncedQuery, () => activeBook.value?.slug ?? null))
 
-const loadedBookSlugs = shallowRef([...bookIndexCache.keys()])
-const searchPending = ref(false)
-const searchFailedCount = ref(0)
-const shownCount = ref(PAGE_SIZE)
-
-let searchRequestId = 0
-
-async function loadAllBooksForSearch() {
-  const missing = books.filter((book) => !bookIndexCache.has(book.slug))
-  if (!missing.length) {
-    loadedBookSlugs.value = books.map((book) => book.slug)
-    searchFailedCount.value = 0
-    searchPending.value = false
-    return
-  }
-
-  const requestId = ++searchRequestId
-  searchPending.value = true
-  searchFailedCount.value = 0
-
-  let failed = 0
-
-  await Promise.all(
-    missing.map(async (book) => {
-      try {
-        const data = await fetchBook(book.slug)
-        const indexed = indexBookHadiths(data?.hadiths ?? []).map((item) => ({
-          ...item,
-          bookSlug: book.slug,
-          bookName: book.name,
-        }))
-        bookIndexCache.set(book.slug, indexed)
-        if (requestId === searchRequestId) {
-          loadedBookSlugs.value = [...bookIndexCache.keys()]
-        }
-      } catch {
-        failed++
-      }
-    }),
-  )
-
-  if (requestId === searchRequestId) {
-    searchFailedCount.value = failed
-    searchPending.value = false
-  }
-}
-
-watch(
-  isSearchingHadiths,
-  (searching) => {
-    shownCount.value = PAGE_SIZE
-    if (!searching) {
-      searchPending.value = false
-      searchFailedCount.value = 0
-      return
-    }
-    loadAllBooksForSearch()
-  },
-  { immediate: true },
+const searchPlaceholder = computed(() =>
+  activeBook.value && search.scope === 'book'
+    ? `ابحث في ${activeBook.value.name} أو برقم الحديث`
+    : 'ابحث في جميع الأحاديث أو برقم الحديث',
 )
-
-watch(debouncedQuery, () => {
-  shownCount.value = PAGE_SIZE
-})
-
-const searchMatches = computed(() => {
-  if (!isSearchingHadiths.value) return []
-  const loaded = new Set(loadedBookSlugs.value)
-  const results = []
-  for (const book of books) {
-    if (!loaded.has(book.slug)) continue
-    const indexed = bookIndexCache.get(book.slug)
-    if (indexed) results.push(...searchHadiths(indexed, debouncedQuery.value))
-  }
-  return results
-})
-
-const visibleMatches = computed(() => searchMatches.value.slice(0, shownCount.value))
-const hasMoreMatches = computed(() => searchMatches.value.length > shownCount.value)
-const searchHardFailed = computed(
-  () => !searchPending.value && searchFailedCount.value === books.length && loadedBookSlugs.value.length === 0,
-)
-
-function chapterNameOf(bookSlug, chapterId) {
-  return getChapter(bookSlug, chapterId)?.name ?? ''
-}
 
 const favoriteItems = ref([])
 const favoritesPending = ref(false)
@@ -194,13 +103,8 @@ watch(
 
 useReconnectExecute(online, () => {
   if (activeTab.value === 'favorites' && favoritesError.value) loadFavorites()
-  if (isSearchingHadiths.value && searchFailedCount.value > 0) loadAllBooksForSearch()
+  if (search.isSearching && search.failedCount > 0) search.retry()
 })
-
-function clearSearch() {
-  hadithQuery.value = ''
-  searchInput.value?.focus()
-}
 </script>
 
 <template>
@@ -213,57 +117,77 @@ function clearSearch() {
       :share="true"
     />
 
-    <div class="search-field mb-3">
-      <IconSearch class="search-field__icon" size="1.15rem" aria-hidden="true" />
-      <input
-        ref="searchInput"
-        v-model="hadithQuery"
-        type="search"
-        class="form-control search-field__input"
-        :class="{ 'has-clear': hadithQuery }"
-        placeholder="ابحث في جميع الأحاديث أو برقم الحديث"
-        aria-label="ابحث في جميع الأحاديث"
-      />
-      <button v-if="hadithQuery" type="button" class="search-field__clear" aria-label="مسح البحث" @click="clearSearch">
-        <IconX size="1rem" aria-hidden="true" />
-      </button>
-    </div>
+    <SearchField v-model="hadithQuery" class="mb-3" :placeholder="searchPlaceholder" label="ابحث في الأحاديث" />
 
-    <template v-if="isSearchingHadiths">
-      <div v-if="searchPending && !visibleMatches.length" class="status-state">
-        <LoadingState message="جاري تجهيز الأحاديث للبحث..." />
+    <template v-if="search.isSearching">
+      <div v-if="search.pending" class="status-state">
+        <LoadingState
+          :message="
+            activeBook && search.scope === 'book'
+              ? `جاري البحث في ${activeBook.name}...`
+              : 'جاري البحث في جميع الكتب...'
+          "
+        />
       </div>
 
-      <div v-else-if="searchHardFailed" class="status-state">
-        <OfflineState v-if="!online" :retry="loadAllBooksForSearch" />
-        <ErrorState v-else message="حدث خطأ أثناء تحميل الأحاديث للبحث." :retry="loadAllBooksForSearch" />
+      <div v-else-if="search.hardFailed" class="status-state">
+        <OfflineState v-if="!online" :retry="search.retry" />
+        <ErrorState v-else message="حدث خطأ أثناء تحميل الأحاديث للبحث." :retry="search.retry" />
       </div>
 
-      <template v-else-if="visibleMatches.length">
+      <template v-else-if="search.items.length">
         <div class="search-results-head">
-          <h2 class="list-title mb-0">{{ formatHadithCount(searchMatches.length) }}</h2>
-          <span v-if="searchPending" class="search-progress">
-            <IconLoader2 class="is-spinning" :size="15" aria-hidden="true" />
-            <span>جاري البحث في بقية الكتب...</span>
-          </span>
+          <h2 class="list-title mb-0">
+            {{ formatHadithCount(search.total) }}
+            <span v-if="activeBook && search.scope === 'book'" class="fw-normal text-secondary">
+              في {{ activeBook.name }}
+            </span>
+          </h2>
+
+          <div class="search-results-controls">
+            <span v-if="search.searchingRemaining" class="search-progress">
+              <IconLoader2 class="is-spinning" :size="15" aria-hidden="true" />
+              <span>جاري البحث في بقية الكتب...</span>
+            </span>
+
+            <button
+              v-else-if="activeBook && search.scope === 'book'"
+              type="button"
+              class="btn btn-soft btn-sm"
+              @click="search.searchAllBooks()"
+            >
+              البحث في جميع الكتب
+            </button>
+
+            <button
+              v-else-if="activeBook && search.scope === 'all'"
+              type="button"
+              class="btn btn-soft btn-sm"
+              @click="search.searchCurrentBook()"
+            >
+              في {{ activeBook.name }} فقط
+            </button>
+          </div>
         </div>
 
         <HadithCard
-          v-for="item in visibleMatches"
-          :key="`${item.bookSlug}:${item.chapter}:${item.number}`"
+          v-for="item in search.items"
+          :key="`${item.bookSlug}:${item.chapterId}:${item.number}`"
           class="mb-3 hadith-card-lazy"
           :number="item.number"
           :text="item.text"
           :book-name="item.bookName"
-          :chapter-name="chapterNameOf(item.bookSlug, item.chapter)"
-          :chapter-to="{ name: 'hadith-chapter', params: { book: item.bookSlug, chapter: item.chapter } }"
-          :grade="getHadithGrade(item.bookSlug, item.number)"
-          :favorite="isFavorite(hadithKey(item.bookSlug, item.chapter, item.number))"
-          @toggle-favorite="toggleFavorite(hadithKey(item.bookSlug, item.chapter, item.number))"
+          :chapter-name="item.chapterName"
+          :chapter-to="{ name: 'hadith-chapter', params: { book: item.bookSlug, chapter: item.chapterId } }"
+          :grade="item.grade"
+          :favorite="isFavorite(hadithKey(item.bookSlug, item.chapterId, item.number))"
+          @toggle-favorite="toggleFavorite(hadithKey(item.bookSlug, item.chapterId, item.number))"
         />
 
-        <div v-if="hasMoreMatches" class="d-flex justify-content-center mt-2">
-          <button type="button" class="btn btn-soft" @click="shownCount += PAGE_SIZE">عرض المزيد</button>
+        <div v-if="search.hasMore" class="d-flex justify-content-center mt-2">
+          <button type="button" class="btn btn-soft" :disabled="search.loadingMore" @click="search.showMore()">
+            {{ search.loadingMore ? 'جاري التحميل...' : 'عرض المزيد' }}
+          </button>
         </div>
       </template>
 
@@ -272,11 +196,22 @@ function clearSearch() {
           :icon="IconSearch"
           title="لا توجد نتائج"
           :message="
-            searchFailedCount > 0 && !online
+            search.failedCount > 0 && !online
               ? 'لم يتم العثور على نتائج في الكتب المحفوظة محلياً. اتصل بالإنترنت للبحث في بقية الكتب.'
-              : 'جرّب كلمة أخرى أو رقم حديث آخر.'
+              : activeBook && search.scope === 'book'
+                ? `لم يتم العثور على نتائج في ${activeBook.name}.`
+                : 'جرّب كلمة أخرى أو رقم حديث آخر.'
           "
-        />
+        >
+          <button
+            v-if="activeBook && search.scope === 'book'"
+            type="button"
+            class="btn btn-soft"
+            @click="search.searchAllBooks()"
+          >
+            البحث في جميع الكتب
+          </button>
+        </StatePanel>
       </div>
     </template>
 
@@ -310,10 +245,8 @@ function clearSearch() {
             class="stretched-link text-decoration-none text-reset d-flex align-items-center gap-3 min-w-0"
           >
             <span class="list-index">{{ toArabicNumerals(index + 1) }}</span>
-            <div class="min-w-0 flex-grow-1">
-              <div class="fw-medium text-truncate">{{ chapter.name }}</div>
-              <div class="text-secondary small">{{ formatHadithCount(chapter.count) }}</div>
-            </div>
+            <span class="fw-medium text-truncate min-w-0 flex-grow-1">{{ chapter.name }}</span>
+            <small class="chapter-meta text-body-secondary">{{ formatHadithCount(chapter.count) }}</small>
           </RouterLink>
         </li>
       </ul>
@@ -346,7 +279,7 @@ function clearSearch() {
             :book-name="item.bookName"
             :chapter-name="item.chapterName"
             :chapter-to="{ name: 'hadith-chapter', params: { book: item.bookSlug, chapter: item.chapterId } }"
-            :grade="getHadithGrade(item.bookSlug, item.number)"
+            :grade="item.grade"
             :favorite="isFavorite(item.key)"
             @toggle-favorite="toggleFavorite(item.key)"
           />
@@ -363,12 +296,25 @@ function clearSearch() {
   opacity: 0.8;
 }
 
+.chapter-meta {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
 .search-results-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.5rem 0.75rem;
   margin-bottom: 0.75rem;
+}
+
+.search-results-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .search-progress {
@@ -377,52 +323,6 @@ function clearSearch() {
   gap: 0.375rem;
   color: var(--bs-secondary-color);
   font-size: 0.8125rem;
-}
-
-.search-field__input {
-  &::-webkit-search-cancel-button {
-    -webkit-appearance: none;
-    appearance: none;
-  }
-
-  &.has-clear {
-    padding-inline-end: 2.75rem;
-  }
-}
-
-.search-field__clear {
-  position: absolute;
-  top: 50%;
-  inset-inline-end: 0.25rem;
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--bs-secondary-color);
-  transform: translateY(-50%);
-
-  &::before {
-    content: '';
-    position: absolute;
-    width: 1.375rem;
-    height: 1.375rem;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--bs-body-color) 12%, transparent);
-  }
-
-  svg {
-    position: relative;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      color: var(--bs-body-color);
-    }
-  }
 }
 
 .status-state {
