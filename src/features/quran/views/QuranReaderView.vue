@@ -508,8 +508,47 @@ usePageMeta(() => ({
   }
 
   .reader__slot {
+    --reader-fade: 2.5rem;
+
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(#0000, #000 var(--reader-fade-top), #000 calc(100% - var(--reader-fade-bottom)), #0000);
+    animation:
+      reader-fade-top linear both,
+      reader-fade-bottom linear both;
+    animation-timeline: scroll(self);
+    animation-range:
+      0 var(--reader-fade),
+      calc(100% - var(--reader-fade)) 100%;
+  }
+
+  .reader__slot::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@property --reader-fade-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --reader-fade-bottom {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes reader-fade-top {
+  to {
+    --reader-fade-top: var(--reader-fade);
+  }
+}
+
+@keyframes reader-fade-bottom {
+  from {
+    --reader-fade-bottom: var(--reader-fade);
   }
 }
 </style>
