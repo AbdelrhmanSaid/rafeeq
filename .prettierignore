@@ -1,3 +1,4 @@
-# Generated Mushaf data, kept minified.
+# Generated Mushaf and Hadith data, kept minified.
 public/data/mushaf/
+public/data/hadith/
 src/features/quran/data/mushaf-index.js
