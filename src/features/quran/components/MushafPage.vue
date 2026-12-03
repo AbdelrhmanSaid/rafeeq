@@ -380,7 +380,7 @@ onBeforeUnmount(() => {
 /* Desktop keeps the player shown: the pill is 3.25rem tall, 0.75rem up. */
 @media (min-width: 992px) {
   .mushaf-page {
-    padding-top: 0.75rem;
+    padding-top: calc(var(--nav-room, 0px) + 0.75rem);
     padding-bottom: calc(0.5rem + var(--player-room));
     --player-room: 4rem;
   }
@@ -420,7 +420,8 @@ onBeforeUnmount(() => {
   }
 
   .ayah {
-    scroll-margin-block: 0.75rem calc(env(safe-area-inset-bottom, 0px) + 0.5rem + var(--player-room));
+    scroll-margin-block: calc(var(--nav-room, 0px) + 0.75rem)
+      calc(env(safe-area-inset-bottom, 0px) + 0.5rem + var(--player-room));
   }
 }
 

@@ -2,6 +2,7 @@
 import { RouterLink } from 'vue-router'
 import { IconChevronRight, IconShare3 } from '@tabler/icons-vue'
 import { useRadioStore } from '@/features/radio/store'
+import { chrome } from '@/layout/chrome'
 import { useActiveNav } from '@/layout/useActiveNav'
 import { navigation } from '@/layout/navigation'
 import { pageHeader } from '@/layout/pageHeader'
@@ -16,7 +17,7 @@ const destinations = navigation.filter((item) => item.menus.includes('primary'))
 </script>
 
 <template>
-  <header class="top-nav">
+  <header class="top-nav" :class="{ 'is-hidden': chrome.hidden }">
     <div class="top-nav__inner container">
       <button
         type="button"
@@ -75,6 +76,19 @@ const destinations = navigation.filter((item) => item.menus.includes('primary'))
   background: var(--app-glass);
   /* Lightning CSS mishandles a paired -webkit-backdrop-filter declaration. */
   backdrop-filter: blur(20px) saturate(1.6);
+  transition:
+    transform 0.3s var(--app-ease-out),
+    opacity 0.2s ease;
+
+  &.is-hidden {
+    transform: translateY(-100%);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      transform 0.25s ease-in,
+      opacity 0.2s ease-in,
+      visibility 0s 0.25s;
+  }
 }
 
 .top-nav__inner {

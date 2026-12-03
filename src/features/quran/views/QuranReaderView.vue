@@ -276,10 +276,9 @@ function onSelect({ key, text, pointer }) {
   selected.value = { key, surah, ayah, text }
 }
 
-const isDesktop = useMediaQuery('(min-width: 992px)')
 function onTap() {
   if (selected.value) selected.value = null
-  else if (!isDesktop.value) toggleChrome()
+  else toggleChrome()
 }
 
 const highlightKey = computed(() => selected.value?.key ?? flashKey.value)
@@ -461,11 +460,11 @@ usePageMeta(() => ({
 
 @media (min-width: 992px) {
   .reader {
-    top: var(--topnav-height);
+    --nav-room: var(--topnav-height);
   }
 
   :global(.main-content-embed .reader) {
-    top: 0;
+    --nav-room: 0px;
   }
 }
 
