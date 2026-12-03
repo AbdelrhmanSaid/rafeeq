@@ -9,7 +9,7 @@ vi.mock('@/shared/offline/useOfflineData', () => ({
   }),
 }))
 
-const { fetchBook, fetchChapter, fetchFavoriteHadiths } = await import('./api')
+const { fetchBookSearchIndex, fetchChapter, fetchFavoriteHadiths, fetchHadithsByRefs } = await import('./api')
 
 describe('hadith api', () => {
   beforeEach(() => {
@@ -20,8 +20,8 @@ describe('hadith api', () => {
         ok: true,
         json: async () => ({
           hadiths: [
-            { idInBook: 1, arabic: 'إنما\u200f الأعمال\nبالنيات' },
-            { idInBook: 2, arabic: 'حديث ثان' },
+            { number: 1, text: 'إنما الأعمال بالنيات', grade: { label: 'صحيح', level: 'sahih' } },
+            { number: 2, text: 'حديث ثان', grade: { label: 'حسن', level: 'hasan', grader: 'الألباني' } },
           ],
         }),
       })),
@@ -35,32 +35,39 @@ describe('hadith api', () => {
   it('resolves unknown books or chapters to null without a request', async () => {
     await expect(fetchChapter('nope', 1)).resolves.toBe(null)
     await expect(fetchChapter('bukhari', 999)).resolves.toBe(null)
+    await expect(fetchChapter('ahmed', 1)).resolves.toBe(null)
+    await expect(fetchChapter('riyad_assalihin', 0)).resolves.toBe(null)
+    await expect(fetchBookSearchIndex('unknown')).resolves.toBe(null)
     expect(fetch).not.toHaveBeenCalled()
   })
 
-  it('fetches and normalizes a known chapter', async () => {
+  it('fetches hosted chapter JSON with embedded grades', async () => {
     const data = await fetchChapter('bukhari', 1)
     expect(data).toEqual({
       hadiths: [
-        { number: 1, text: 'إنما الأعمال بالنيات' },
-        { number: 2, text: 'حديث ثان' },
+        { number: 1, text: 'إنما الأعمال بالنيات', grade: { label: 'صحيح', level: 'sahih' } },
+        { number: 2, text: 'حديث ثان', grade: { label: 'حسن', level: 'hasan', grader: 'الألباني' } },
       ],
     })
-    expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/the_9_books\/bukhari\/1\.json$/))
+    expect(fetch).toHaveBeenCalledWith('/data/hadith/bukhari/1.json')
   })
 
-  it('uses custom file names for special chapters like introduction, all, and 35b', async () => {
-    await fetchChapter('riyad_assalihin', 0)
-    expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/other_books\/riyad_assalihin\/introduction\.json$/))
+  it('fetches hosted per-book search indexes on demand and caches them', async () => {
+    fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => [[1, 1, 'انما الاعمال بالنيات']],
+    })
 
-    await fetchChapter('nawawi40', 0)
-    expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/forties\/nawawi40\/all\.json$/))
+    const rows = await fetchBookSearchIndex('nawawi')
+    expect(rows).toEqual([[1, 1, 'انما الاعمال بالنيات']])
+    expect(fetch).toHaveBeenCalledWith('/data/hadith/nawawi/search.json')
 
-    await fetchChapter('nasai', 52)
-    expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/the_9_books\/nasai\/35b\.json$/))
+    const cached = await fetchBookSearchIndex('nawawi')
+    expect(cached).toEqual(rows)
+    expect(fetch).toHaveBeenCalledTimes(1)
   })
 
-  it('fetches each chapter once when resolving favorite hadiths', async () => {
+  it('fetches each chapter once when resolving refs or favorite hadiths', async () => {
     const favorites = await fetchFavoriteHadiths(['bukhari:1:2', 'invalid', 'bukhari:1:1'])
     expect(fetch).toHaveBeenCalledTimes(1)
     expect(favorites.map((item) => item.key)).toEqual(['bukhari:1:2', 'bukhari:1:1'])
@@ -70,38 +77,11 @@ describe('hadith api', () => {
       chapterId: 1,
       number: 2,
       text: 'حديث ثان',
-    })
-  })
-
-  it('fetches and filters a full book for search', async () => {
-    fetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({
-        hadiths: [
-          { chapterId: 0, idInBook: 1, arabic: 'مقدمة' },
-          { chapterId: 1, idInBook: 2, arabic: 'إنما\u200f الأعمال بالنيات' },
-        ],
-      }),
+      grade: { label: 'حسن', level: 'hasan', grader: 'الألباني' },
     })
 
-    await expect(fetchBook('unknown')).resolves.toBe(null)
-    const data = await fetchBook('muslim')
-    expect(data).toEqual({
-      hadiths: [{ chapter: 1, number: 2, text: 'إنما الأعمال بالنيات' }],
-    })
-    expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/the_9_books\/muslim\.json$/))
-  })
-
-  it('serves a chapter offline from a cached full book without fetching', async () => {
-    offlineStore.set('book-bukhari', {
-      hadiths: [
-        { chapter: 1, number: 1, text: 'حديث ١' },
-        { chapter: 2, number: 8, text: 'حديث ٨' },
-      ],
-    })
-
-    const data = await fetchChapter('bukhari', 2)
-    expect(data).toEqual({ hadiths: [{ number: 8, text: 'حديث ٨' }] })
-    expect(fetch).not.toHaveBeenCalled()
+    const refs = await fetchHadithsByRefs([{ bookSlug: 'bukhari', chapter: 1, number: 1 }])
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(refs[0]).toMatchObject({ number: 1, text: 'إنما الأعمال بالنيات' })
   })
 })

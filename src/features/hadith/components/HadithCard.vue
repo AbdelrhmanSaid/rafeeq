@@ -2,13 +2,12 @@
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { IconCopy, IconDownload, IconHeart, IconHeartFilled, IconPhotoShare, IconShare3 } from '@tabler/icons-vue'
-import { toast } from 'vue-sonner'
-import { exportComponent, shareComponentImage } from '@/shared/utils/exportImage'
+import { useContentActions } from '@/shared/composables/useContentActions'
 import { useIsMobile } from '@/shared/composables/useIsMobile'
 import { toArabicNumerals } from '@/shared/utils/arabic'
+import { formatGradeLabel } from '@/features/hadith/lib/hadith'
 
 import BottomSheet from '@/shared/ui/BottomSheet.vue'
-import HadithImage from './HadithImage.vue'
 
 const props = defineProps({
   number: {
@@ -56,73 +55,37 @@ const bookChipLabel = computed(() => {
 
 const chapterChipLabel = computed(() => (hasDistinctChapter.value ? `${props.chapterName} · ${numberLabel.value}` : ''))
 
+const gradeDisplayLabel = computed(() => formatGradeLabel(props.grade))
+const gradeLevel = computed(() => props.grade?.level ?? 'unknown')
+
 const shareTitle = computed(() => (props.bookName ? `${props.bookName} · ${numberLabel.value}` : numberLabel.value))
 
 const formattedText = computed(() => {
-  const gradeSuffix = props.grade?.label ? ` (${props.grade.label})` : ''
+  const gradeSuffix = props.grade?.label ? ` (${gradeDisplayLabel.value})` : ''
   const source = hasDistinctChapter.value ? `${props.bookName} — ${chapterChipLabel.value}` : bookChipLabel.value
   return `${props.text}\n\n— ${source}${gradeSuffix}`
 })
 
-const imageProps = computed(() => ({
-  text: props.text,
-  reference: bookChipLabel.value,
-  chapterName: chapterChipLabel.value,
-  grade: props.grade?.label ?? '',
-}))
-
-function downloadAsImage() {
-  showActions.value = false
-  toast.promise(
-    async () => {
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-      return exportComponent(HadithImage, imageProps.value, 'hadith', { expectedWidth: 512 })
+const {
+  copy: copyHadith,
+  share: shareHadith,
+  downloadImage: downloadAsImage,
+  shareImage: shareAsImage,
+} = useContentActions({
+  text: formattedText,
+  title: shareTitle,
+  label: 'الحديث',
+  onAction: () => (showActions.value = false),
+  image: () => ({
+    filePrefix: 'hadith',
+    props: {
+      text: props.text,
+      source: bookChipLabel.value,
+      note: chapterChipLabel.value,
+      badge: props.grade?.label ? gradeDisplayLabel.value : '',
     },
-    {
-      loading: 'جاري التصدير...',
-      success: 'تم تنزيل الصورة بنجاح',
-      error: 'حدث خطأ أثناء تصدير الصورة',
-    },
-  )
-}
-
-async function shareAsImage() {
-  showActions.value = false
-  const loadingId = toast.loading('جاري تجهيز الصورة...')
-  try {
-    const outcome = await shareComponentImage(HadithImage, imageProps.value, 'hadith', {
-      title: shareTitle.value,
-      expectedWidth: 512,
-    })
-    toast.dismiss(loadingId)
-    if (outcome === 'shared') toast.success('تم مشاركة الصورة بنجاح')
-    else if (outcome === 'downloaded') toast.success('تم تنزيل الصورة بنجاح')
-  } catch {
-    toast.dismiss(loadingId)
-    toast.error('حدث خطأ أثناء مشاركة الصورة')
-  }
-}
-
-async function shareHadith() {
-  if (!navigator.share) return copyHadith()
-
-  showActions.value = false
-  try {
-    await navigator.share({ title: shareTitle.value, text: formattedText.value })
-    toast.success('تم مشاركة الحديث بنجاح')
-  } catch (error) {
-    if (error?.name !== 'AbortError') toast.error('حدث خطأ أثناء مشاركة الحديث')
-  }
-}
-
-function copyHadith() {
-  showActions.value = false
-  toast.promise(() => navigator.clipboard.writeText(formattedText.value), {
-    loading: 'جاري النسخ...',
-    success: 'تم نسخ الحديث بنجاح',
-    error: 'حدث خطأ أثناء نسخ الحديث',
-  })
-}
+  }),
+})
 </script>
 
 <template>
@@ -134,7 +97,7 @@ function copyHadith() {
     <div class="hadith-footer">
       <div class="hadith-meta">
         <span class="chip">{{ bookChipLabel }}</span>
-        <span v-if="grade" class="chip grade-chip" :class="`grade-chip--${grade.level}`">{{ grade.label }}</span>
+        <span class="chip grade-chip" :class="`grade-chip--${gradeLevel}`">{{ gradeDisplayLabel }}</span>
         <RouterLink v-if="chapterChipLabel && chapterTo" :to="chapterTo" class="chip chapter-chip chapter-chip--link">
           {{ chapterChipLabel }}
         </RouterLink>
@@ -316,6 +279,12 @@ function copyHadith() {
 .grade-chip--mawdu {
   background: rgba(220, 53, 69, 0.12);
   color: #b02a37;
+}
+
+.grade-chip--unknown {
+  background: rgba(var(--bs-secondary-rgb), 0.12);
+  color: var(--bs-secondary-color);
+  font-weight: 500;
 }
 
 [data-bs-theme='dark'] {

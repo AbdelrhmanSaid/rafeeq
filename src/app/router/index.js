@@ -5,7 +5,7 @@ import { trackPageview } from '@/app/analytics'
 import { useMeta } from '@/shared/utils/head'
 import { useThemeStore } from '@/app/stores/theme'
 import { isVerse, pageOfAyah, verseKey } from '@/features/quran/lib/mushaf'
-import hadithBooks from '@/features/hadith/data/books.js'
+import { HADITH_BOOK_SLUGS } from '@/features/hadith/data/bookSlugs'
 import { SETTINGS_SECTION_LABELS } from '@/features/settings/lib/sections'
 
 function withEmbedAliases(routes) {
@@ -109,7 +109,7 @@ const router = createRouter({
     },
 
     {
-      path: `/hadith/:tab(${[...hadithBooks.map((book) => book.slug), 'favorites'].join('|')})?`,
+      path: `/hadith/:tab(${[...HADITH_BOOK_SLUGS, 'favorites'].join('|')})?`,
       name: 'hadith',
       component: () => import('@/features/hadith/views/HadithView.vue'),
       meta: {
@@ -117,19 +117,17 @@ const router = createRouter({
         paramTabs: true,
         title: 'الأحاديث النبوية',
         description:
-          'تصفح وابحث في كتب الحديث الشريف — صحيح البخاري، صحيح مسلم، رياض الصالحين، الأربعون النووية، جامع الترمذي، سنن أبي داود، سنن النسائي، سنن ابن ماجه، ومسند الإمام أحمد — مع بيان درجة الحديث.',
+          'تصفح وابحث في كتب الحديث الشريف — صحيح البخاري، صحيح مسلم، الأربعون النووية، جامع الترمذي، سنن أبي داود، سنن النسائي، وسنن ابن ماجه — مع بيان درجة الحديث.',
         keywords: [
           'أحاديث',
           'الأحاديث النبوية',
           'صحيح البخاري',
           'صحيح مسلم',
-          'رياض الصالحين',
           'الأربعون النووية',
           'جامع الترمذي',
           'سنن أبي داود',
           'سنن النسائي',
           'سنن ابن ماجه',
-          'مسند أحمد',
           'السنة النبوية',
         ],
       },
