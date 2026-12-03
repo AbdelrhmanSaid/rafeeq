@@ -104,6 +104,7 @@ const GRADE_MAP = {
 
 const cleanText = (text) =>
   String(text ?? '')
+    .replace(/<br\s*\/?>/gi, ' ')
     .replace(/[\u200e\u200f\u202a-\u202e\ufeff]/g, '')
     .replace(/[ \t]+/g, ' ')
     .replace(/\s*\n+\s*/g, ' ')
@@ -159,10 +160,11 @@ async function fetchEdition(edition) {
 }
 
 async function main() {
+  const editions = await Promise.all(BOOKS.map((book) => fetchEdition(book.edition)))
+
   rmSync(PUBLIC_HADITH_DIR, { recursive: true, force: true })
   mkdirSync(PUBLIC_HADITH_DIR, { recursive: true })
 
-  const editions = await Promise.all(BOOKS.map((book) => fetchEdition(book.edition)))
   const booksMetadata = []
   let totalSearchBytes = 0
   let totalChapterBytes = 0
