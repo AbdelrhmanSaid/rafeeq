@@ -1,15 +1,16 @@
-import { onBeforeUnmount, onMounted, reactive, toValue, watchEffect } from 'vue'
+import { markRaw, onBeforeUnmount, onMounted, reactive, toValue, watchEffect } from 'vue'
 
 export const pageHeader = reactive({
   owner: null,
   title: '',
   share: false,
   el: null,
+  actions: [],
 })
 
 let nextOwner = 0
 
-export function usePageHeader({ title, share, el }) {
+export function usePageHeader({ title, share, el, actions }) {
   const owner = ++nextOwner
   let stop = null
 
@@ -20,6 +21,8 @@ export function usePageHeader({ title, share, el }) {
       pageHeader.title = toValue(title)
       pageHeader.share = toValue(share)
       pageHeader.el = toValue(el)
+      // Raw, so the icon components in it aren't made reactive.
+      pageHeader.actions = markRaw(toValue(actions) ?? [])
     })
   })
 
@@ -31,5 +34,6 @@ export function usePageHeader({ title, share, el }) {
     pageHeader.title = ''
     pageHeader.share = false
     pageHeader.el = null
+    pageHeader.actions = []
   })
 }

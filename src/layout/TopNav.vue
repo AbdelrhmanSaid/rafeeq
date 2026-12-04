@@ -53,6 +53,19 @@ const destinations = navigation.filter((item) => item.menus.includes('primary'))
         </RouterLink>
       </nav>
 
+      <div v-if="pageHeader.actions.length" class="top-nav__actions">
+        <button
+          v-for="action in pageHeader.actions"
+          :key="action.label"
+          type="button"
+          class="top-nav__action"
+          :aria-label="action.label"
+          @click="action.onClick"
+        >
+          <component :is="action.icon" size="1.25rem" aria-hidden="true" />
+        </button>
+      </div>
+
       <button
         v-if="pageHeader.share"
         type="button"
@@ -133,6 +146,12 @@ const destinations = navigation.filter((item) => item.menus.includes('primary'))
   .top-nav__action:hover {
     background-color: var(--app-surface-hover);
   }
+}
+
+.top-nav__actions {
+  display: flex;
+  gap: 0.25rem;
+  margin-inline: auto 0;
 }
 
 .top-nav__back {

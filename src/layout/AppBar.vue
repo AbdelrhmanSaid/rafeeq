@@ -18,6 +18,9 @@ const largeTitleHidden = ref(false)
 // Only takes over from a large title scrolled under the bar.
 const showTitle = computed(() => Boolean(pageHeader.title && pageHeader.el) && largeTitleHidden.value)
 
+const startActions = computed(() => pageHeader.actions.filter((action) => action.side === 'start'))
+const endActions = computed(() => pageHeader.actions.filter((action) => action.side !== 'start'))
+
 let frame = 0
 
 function measure() {
@@ -59,6 +62,16 @@ watch(
         <button v-if="parent" type="button" class="app-bar__action" aria-label="رجوع" @click="goBack">
           <IconChevronRight size="1.6rem" aria-hidden="true" />
         </button>
+        <button
+          v-for="action in startActions"
+          :key="action.label"
+          type="button"
+          class="app-bar__action"
+          :aria-label="action.label"
+          @click="action.onClick"
+        >
+          <component :is="action.icon" size="1.3rem" aria-hidden="true" />
+        </button>
       </div>
 
       <div class="app-bar__title" :class="{ 'is-visible': showTitle }" :aria-hidden="!showTitle">
@@ -66,6 +79,16 @@ watch(
       </div>
 
       <div class="app-bar__slot app-bar__slot--end">
+        <button
+          v-for="action in endActions"
+          :key="action.label"
+          type="button"
+          class="app-bar__action"
+          :aria-label="action.label"
+          @click="action.onClick"
+        >
+          <component :is="action.icon" size="1.3rem" aria-hidden="true" />
+        </button>
         <button
           v-if="pageHeader.share"
           type="button"

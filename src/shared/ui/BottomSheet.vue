@@ -14,6 +14,8 @@ const props = defineProps({
   show: { type: Boolean, default: false },
   title: { type: String, default: '' },
   closeOnBack: { type: Boolean, default: true },
+  // 'start' slides in from the reading side as a full-height panel.
+  placement: { type: String, default: 'bottom' },
 })
 
 const emit = defineEmits(['close'])
@@ -130,7 +132,7 @@ function settle() {
 }
 
 function onTouchStart(event) {
-  if (!isPhone.value || event.touches.length > 1) return
+  if (!isPhone.value || props.placement !== 'bottom' || event.touches.length > 1) return
   if (event.target.closest?.('input[type="range"]')) return
 
   start = lastY = event.touches[0].clientY
@@ -206,7 +208,7 @@ useEventListener(panel, 'transitionend', onTransitionEnd)
 <template>
   <Teleport to="body">
     <Transition name="sheet" :duration="{ enter: 400, leave: 250 }">
-      <div v-if="show" class="sheet-root">
+      <div v-if="show" class="sheet-root" :class="`sheet-root--${placement}`">
         <div ref="scrim" class="sheet-scrim" aria-hidden="true" @click="close"></div>
 
         <div
@@ -433,6 +435,55 @@ useEventListener(panel, 'transitionend', onTransitionEnd)
   .sheet-leave-to .sheet {
     opacity: 0;
     transform: scale(0.96);
+  }
+}
+.sheet-root--start {
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 0;
+
+  .sheet {
+    width: min(24rem, 88vw);
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    padding-top: env(safe-area-inset-top, 0px);
+    border: 0;
+    border-radius: 0;
+    box-shadow: 12px 0 40px -12px rgba(0, 0, 0, 0.25);
+
+    &::after {
+      content: none;
+    }
+  }
+
+  .sheet-grip {
+    display: none;
+  }
+
+  .sheet-header {
+    padding: 0.75rem 1.25rem 0.5rem;
+  }
+
+  .sheet-close {
+    position: static;
+    width: 2.75rem;
+    height: 2.75rem;
+    clip: auto;
+  }
+
+  &.sheet-enter-active .sheet {
+    transition: transform 0.4s var(--app-ease-sheet);
+  }
+
+  &.sheet-leave-active .sheet {
+    transition: transform 0.25s var(--app-ease-sheet);
+  }
+
+  &.sheet-enter-from .sheet,
+  &.sheet-leave-to .sheet {
+    opacity: 1;
+    transform: translateX(-100%);
   }
 }
 </style>

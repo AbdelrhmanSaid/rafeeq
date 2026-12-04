@@ -4,11 +4,13 @@ import { useEventListener, useMediaQuery, useOnline } from '@vueuse/core'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { WheelGestures } from 'wheel-gestures'
+import { IconBookmark, IconList } from '@tabler/icons-vue'
 
 import MushafPage from '@/features/quran/components/MushafPage.vue'
 import QuranPlayerPill from '@/features/quran/components/QuranPlayerPill.vue'
 import AyahActionSheet from '@/features/quran/components/AyahActionSheet.vue'
 import TafseerSheet from '@/features/quran/components/TafseerSheet.vue'
+import QuranIndexPanel from '@/features/quran/components/QuranIndexPanel.vue'
 import { useQuranStore } from '@/features/quran/store'
 import { useQuranBookmarks } from '@/features/quran/composables/useQuranBookmarks'
 import { useMushafRecitation } from '@/features/quran/composables/useMushafRecitation'
@@ -28,6 +30,7 @@ import {
   verseKey,
 } from '@/features/quran/lib/mushaf'
 import { chrome, useImmersiveChrome } from '@/layout/chrome'
+import { usePageHeader } from '@/layout/pageHeader'
 import { usePageMeta } from '@/shared/composables/usePageMeta'
 import { useScreenWakeLock } from '@/shared/composables/useScreenWakeLock'
 import { toArabicNumerals } from '@/shared/utils/arabic'
@@ -42,6 +45,21 @@ const { toggle: toggleChrome } = useImmersiveChrome()
 
 useScreenWakeLock()
 useReaderBackground()
+
+const indexOpen = ref(false)
+const indexTab = ref('surahs')
+
+function openIndex(tab) {
+  indexTab.value = tab
+  indexOpen.value = true
+}
+
+usePageHeader({
+  actions: [
+    { icon: IconList, label: 'السور', side: 'start', onClick: () => openIndex('surahs') },
+    { icon: IconBookmark, label: 'الإشارات المرجعية', onClick: () => openIndex('bookmarks') },
+  ],
+})
 
 const routePage = computed(() => clampPage(route.params.page))
 const current = ref(routePage.value)
@@ -448,6 +466,8 @@ usePageMeta(() => ({
       @next="stepTafseer(1)"
       @close="tafseerAyah = null"
     />
+
+    <QuranIndexPanel v-model:tab="indexTab" :show="indexOpen" @close="indexOpen = false" />
   </main>
 </template>
 
