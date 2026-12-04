@@ -56,9 +56,30 @@ async function load() {
 
 watch(() => props.page, load, { immediate: true })
 
-// About 1 line in 40 of the V4 fonts is wider than the page (up to a third); in em, so the fit holds at any size.
 const linesBox = useTemplateRef('linesBox')
-watch(data, async () => {
+const probe = useTemplateRef('probe')
+
+// Android's font size setting enlarges the page's glyphs but not the em-sized lines; the frame glyph is a line wide.
+const glyphScale = ref(1)
+async function measureGlyphScale() {
+  try {
+    await document.fonts?.load("1em 'Mushaf Headings'")
+  } catch {
+    return 1
+  }
+  const glyph = probe.value?.getBoundingClientRect().width
+  const line = linesBox.value?.clientWidth
+  if (!glyph || !line) return 1
+  const scale = line / glyph
+  return Math.abs(scale - 1) < 0.01 ? 1 : Number(scale.toFixed(4))
+}
+
+// About 1 line in 40 of the V4 fonts is wider than the page (up to a third); in em, so the fit holds at any size.
+watch(data, async (page) => {
+  await nextTick()
+  const scale = await measureGlyphScale()
+  if (page !== data.value) return
+  glyphScale.value = scale
   await nextTick()
   for (const line of linesBox.value?.querySelectorAll('.mushaf-line--text') ?? []) {
     line.style.removeProperty('--fit')
@@ -267,7 +288,7 @@ onBeforeUnmount(() => {
       v-if="data"
       class="mushaf-sheet"
       :class="{ 'is-opening': page <= 2 }"
-      :style="{ '--page-font': fontFamily, '--surah-lines': bannerSurahs.length }"
+      :style="{ '--page-font': fontFamily, '--surah-lines': bannerSurahs.length, '--glyph-scale': glyphScale }"
     >
       <!-- Not a <header>: a second banner landmark tells a screen reader nothing. -->
       <div class="mushaf-sheet__meta">
@@ -326,6 +347,7 @@ onBeforeUnmount(() => {
             </template>
           </div>
         </template>
+        <span ref="probe" class="mushaf-probe" aria-hidden="true">&#xFC20;</span>
       </div>
 
       <div class="mushaf-sheet__number">{{ toArabicNumerals(page) }}</div>
@@ -412,6 +434,19 @@ onBeforeUnmount(() => {
   -webkit-touch-callout: none;
 }
 
+/* Container units need Chrome 105; an older WebView sizes the page from the screen, which the reader fills. */
+@supports not (width: 1cqw) {
+  .mushaf-page {
+    --page-width: calc(100vw - 24px - 2 * var(--side-inset));
+  }
+
+  .mushaf-sheet {
+    --page-room: calc(
+      100vh - 84px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--player-room)
+    );
+  }
+}
+
 /* Fitting a short screen's height would leave the text tiny, so the page scrolls there instead. */
 @media (orientation: landscape), (min-width: 992px) {
   .mushaf-page {
@@ -481,7 +516,7 @@ onBeforeUnmount(() => {
 
   // Only the glyphs shrink, so the line and the ayah box the tint is measured from keep their height.
   .ayah__glyphs {
-    font-size: calc(1em * var(--fit, 1));
+    font-size: calc(1em * var(--fit, 1) * var(--glyph-scale));
   }
 
   &.is-centered {
@@ -509,7 +544,7 @@ onBeforeUnmount(() => {
 .surah-frame {
   // The frame glyph is 8em wide; this makes it as wide as the page.
   font-family: 'Mushaf Headings';
-  font-size: calc(var(--line-width) / 8);
+  font-size: calc(var(--line-width) / 8 * var(--glyph-scale));
   line-height: 1;
   color: color-mix(in srgb, var(--bs-primary) 60%, var(--bs-body-color));
 }
@@ -517,13 +552,16 @@ onBeforeUnmount(() => {
 .surah-label {
   position: absolute;
   top: 50%;
-  font-size: calc(var(--label-scale) * 1em);
+  font-size: calc(var(--label-scale) * var(--glyph-scale) * 1em);
   line-height: 1;
   word-spacing: normal;
   // The frame's ink sits 0.091em (in the page font size) below the centre of its box.
   /*! rtl:begin:ignore */
   left: var(--label-at, 50%);
-  transform: translate(calc(-50% + var(--ink-x, 0em)), calc(-50% + 0.091em / var(--label-scale) + var(--ink-y, 0em)));
+  transform: translate(
+    calc(-50% + var(--ink-x, 0em) / var(--glyph-scale)),
+    calc(-50% + (0.091em / var(--label-scale) + var(--ink-y, 0em)) / var(--glyph-scale))
+  );
   /*! rtl:end:ignore */
 }
 
@@ -551,6 +589,18 @@ onBeforeUnmount(() => {
   }
 }
 
+.mushaf-probe {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  font-family: 'Mushaf Headings';
+  font-size: calc(var(--line-width) / 8);
+  line-height: 1;
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .mushaf-line--basmala {
   text-align: center;
   text-align-last: center;
@@ -558,7 +608,7 @@ onBeforeUnmount(() => {
 
 .basmala {
   font-family: 'Mushaf Headings';
-  font-size: 1.05em;
+  font-size: calc(1.05em * var(--glyph-scale));
   word-spacing: normal;
 }
 

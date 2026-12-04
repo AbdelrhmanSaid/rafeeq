@@ -378,6 +378,17 @@ const nextPrayerTime = computed(() => (nextPrayerAt.value ? formatTiming(nextPra
   white-space: nowrap;
 }
 
+/* Container units need Chrome 105. */
+@supports not (width: 1cqi) {
+  .prayer-strip__label {
+    font-size: 0.75rem;
+  }
+
+  .prayer-strip__time {
+    font-size: 0.875rem;
+  }
+}
+
 .prayer-state {
   display: grid;
   place-items: center;

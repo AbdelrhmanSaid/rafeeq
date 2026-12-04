@@ -117,6 +117,34 @@ describe('MushafPage, loaded', () => {
   })
 })
 
+describe('MushafPage, with Android set to a larger font size', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('scales its glyphs back down to fit the lines', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function () {
+      return this.classList.contains('mushaf-sheet__lines') ? 336 : 0
+    })
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function () {
+      return { width: this.classList.contains('mushaf-probe') ? 336 * 1.3 : 0 }
+    })
+    const wrapper = mount(MushafPage, { props: { page: 3 } })
+    await flushPromises()
+
+    expect(wrapper.find('.mushaf-sheet').element.style.getPropertyValue('--glyph-scale')).toBe('0.7692')
+    wrapper.unmount()
+  })
+
+  it('leaves its glyphs alone at the default font size', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(336)
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 336 })
+    const wrapper = mount(MushafPage, { props: { page: 3 } })
+    await flushPromises()
+
+    expect(wrapper.find('.mushaf-sheet').element.style.getPropertyValue('--glyph-scale')).toBe('1')
+    wrapper.unmount()
+  })
+})
+
 describe('MushafPage, scrolling to an ayah', () => {
   it('brings the ayah it is given into view', async () => {
     const scrollIntoView = vi.fn()
