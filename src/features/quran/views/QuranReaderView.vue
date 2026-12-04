@@ -4,7 +4,7 @@ import { useEventListener, useMediaQuery, useOnline } from '@vueuse/core'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { WheelGestures } from 'wheel-gestures'
-import { IconBookmark, IconColorSwatch, IconList } from '@tabler/icons-vue'
+import { IconBookmark, IconColorSwatch, IconList, IconSettings } from '@tabler/icons-vue'
 
 import MushafPage from '@/features/quran/components/MushafPage.vue'
 import QuranPlayerPill from '@/features/quran/components/QuranPlayerPill.vue'
@@ -65,6 +65,11 @@ usePageHeader({
       ? [{ icon: IconColorSwatch, label: 'ألوان التجويد', side: 'start', onClick: () => (legendOpen.value = true) }]
       : []),
     { icon: IconBookmark, label: 'الإشارات المرجعية', onClick: () => openIndex('bookmarks') },
+    {
+      icon: IconSettings,
+      label: 'إعدادات المصحف',
+      onClick: () => router.push({ name: 'settings-section', params: { tab: 'quran' } }),
+    },
   ],
 })
 
