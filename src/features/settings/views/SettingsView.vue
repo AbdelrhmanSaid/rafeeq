@@ -21,6 +21,7 @@ import SettingsPrayerTimes from '@/features/settings/components/SettingsPrayerTi
 import SettingsReciter from '@/features/settings/components/SettingsReciter.vue'
 import SettingsTafseer from '@/features/settings/components/SettingsTafseer.vue'
 import SettingsReaderBackground from '@/features/settings/components/SettingsReaderBackground.vue'
+import SettingsTajweed from '@/features/settings/components/SettingsTajweed.vue'
 import SettingsDownloadAssets from '@/features/settings/components/SettingsDownloadAssets.vue'
 import SettingsAutoUpdate from '@/features/settings/components/SettingsAutoUpdate.vue'
 import SettingsImportExport from '@/features/settings/components/SettingsImportExport.vue'
@@ -47,7 +48,7 @@ const tabs = [
     id: 'quran',
     label: SETTINGS_SECTION_LABELS.quran,
     icon: IconBook2,
-    sections: [SettingsReaderBackground, SettingsReciter, SettingsTafseer],
+    sections: [SettingsReaderBackground, SettingsTajweed, SettingsReciter, SettingsTafseer],
   },
   {
     id: 'azkar',

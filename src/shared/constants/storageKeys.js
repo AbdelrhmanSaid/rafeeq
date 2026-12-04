@@ -31,6 +31,7 @@ export const STORAGE_KEYS = {
   quranBookmarks: 'quran-bookmarks',
   quranLastPage: 'quran-last-page',
   quranReaderBackground: 'quran-reader-background',
+  quranTajweed: 'quran-tajweed',
   radioFavorites: 'radioFavorites',
 
   sebhaCount: 'sebha-count',

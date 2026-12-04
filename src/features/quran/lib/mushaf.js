@@ -4,7 +4,7 @@ import { AYAHS_STARTING, PAGE_STARTS } from '@/features/quran/data/mushaf-index.
 
 export const PAGE_COUNT = PAGE_STARTS.length
 
-// Served with the app: the page layouts and the Complex's V4 page fonts, tajweed colours removed.
+// Served with the app: the page layouts and the Complex's V4 page fonts with their tajweed colours.
 export const pageDataUrl = (page) => `/data/mushaf/${page}.json`
 export const pageFontUrl = (page) => `/fonts/mushaf/p${page}.woff2`
 

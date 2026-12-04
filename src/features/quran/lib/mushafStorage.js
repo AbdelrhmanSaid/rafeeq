@@ -5,9 +5,9 @@ import { PAGE_COUNT, pageDataUrl, pageFontUrl, surahPages } from '@/features/qur
 import { isNativeApp } from '@/shared/utils/platform'
 
 // Layout and font share one cache so a stored page always opens offline; rename it only if the files change.
-const CACHE_NAME = 'mushaf-v2'
-// Migration: mushaf-v1 held V2 fonts and layouts that don't match V4, so it's deleted on start.
-const OLD_CACHES = ['mushaf-v1']
+const CACHE_NAME = 'mushaf-v3'
+// Migration: mushaf-v1 held V2 fonts and layouts that don't match V4, and mushaf-v2 V4 fonts without tajweed colours.
+const OLD_CACHES = ['mushaf-v1', 'mushaf-v2']
 
 // The Android app packs every page, so nothing is downloaded or cached there.
 const packaged = isNativeApp

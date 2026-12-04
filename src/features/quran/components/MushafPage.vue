@@ -22,6 +22,7 @@ const props = defineProps({
   // An ayah to scroll into view when the page scrolls (landscape, desktop).
   revealKey: { type: String, default: null },
   bookmarks: { type: Map, default: () => new Map() },
+  tajweed: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['tap', 'select'])
@@ -287,7 +288,7 @@ onBeforeUnmount(() => {
     <div
       v-if="data"
       class="mushaf-sheet"
-      :class="{ 'is-opening': page <= 2 }"
+      :class="{ 'is-opening': page <= 2, 'is-tajweed': tajweed }"
       :style="{ '--page-font': fontFamily, '--surah-lines': bannerSurahs.length, '--glyph-scale': glyphScale }"
     >
       <!-- Not a <header>: a second banner landmark tells a screen reader nothing. -->
@@ -370,6 +371,9 @@ onBeforeUnmount(() => {
 </template>
 
 <style lang="scss" scoped>
+@use 'sass:list';
+@use 'sass:string';
+
 @font-face {
   font-family: 'Mushaf Headings';
   font-display: block;
@@ -503,6 +507,51 @@ onBeforeUnmount(() => {
   font-family: var(--page-font), 'Thmanyah Sans', sans-serif;
   // Keeps the ayah tints' z-index: -1 above whatever is under the page.
   isolation: isolate;
+  font-palette: --mushaf-plain-light;
+}
+
+.is-tajweed .mushaf-sheet__lines {
+  font-palette: --mushaf-tajweed-light;
+}
+
+[data-bs-theme='dark'] .mushaf-sheet__lines {
+  font-palette: --mushaf-plain-dark;
+}
+
+[data-bs-theme='dark'] .is-tajweed .mushaf-sheet__lines {
+  font-palette: --mushaf-tajweed-dark;
+}
+
+$page-fonts: ();
+@for $page from 1 through 604 {
+  $page-fonts: list.append($page-fonts, string.unquote('mushaf-p#{$page}'), comma);
+}
+
+// The page fonts draw letters in palette entries 0, 13 and 14 and the ayah marker's fills in 11 and 12.
+// Inks are Bootstrap's body colours, which a font palette can't read from a custom property.
+@each $scheme, $ink, $base in (light, #212529, 0), (dark, #dee2e6, 1) {
+  @font-palette-values --mushaf-tajweed-#{$scheme} {
+    font-family: $page-fonts;
+    base-palette: $base;
+    override-colors:
+      0 $ink,
+      13 $ink,
+      14 $ink;
+  }
+
+  $plain: ();
+  @for $entry from 0 through 15 {
+    $color: $ink;
+    @if $entry == 11 or $entry == 12 {
+      $color: transparent;
+    }
+    $plain: list.append($plain, $entry $color, comma);
+  }
+
+  @font-palette-values --mushaf-plain-#{$scheme} {
+    font-family: $page-fonts;
+    override-colors: $plain;
+  }
 }
 
 .mushaf-line {

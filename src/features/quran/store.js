@@ -15,6 +15,7 @@ export const useQuranStore = defineStore('quran', () => {
   const currentTafseer = useLocalStorage(STORAGE_KEYS.currentTafseer, DEFAULT_TAFSEER)
   const lastPage = useLocalStorage(STORAGE_KEYS.quranLastPage, 0)
   const readerBackground = useLocalStorage(STORAGE_KEYS.quranReaderBackground, DEFAULT_READER_BACKGROUND)
+  const tajweed = useLocalStorage(STORAGE_KEYS.quranTajweed, false)
 
   const lastPageRoute = computed(() => ({ name: 'quran-page', params: { page: clampPage(lastPage.value) } }))
 
@@ -62,6 +63,7 @@ export const useQuranStore = defineStore('quran', () => {
     readerBackground,
     readerBackgroundOption,
     reciter,
+    tajweed,
     surahAudioUrl,
     fetchAyahTimings,
     changeReciter,

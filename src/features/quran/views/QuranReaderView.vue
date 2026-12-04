@@ -421,6 +421,7 @@ usePageMeta(() => ({
             :playing-key="recitation.playingKey.value"
             :reveal-key="page === current ? (flashKey ?? recitation.playingKey.value) : null"
             :bookmarks="bookmarkColors"
+            :tajweed="quranStore.tajweed"
             @tap="onTap"
             @select="onSelect"
           />
