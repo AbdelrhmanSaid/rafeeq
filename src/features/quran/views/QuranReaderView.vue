@@ -4,13 +4,14 @@ import { useEventListener, useMediaQuery, useOnline } from '@vueuse/core'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { WheelGestures } from 'wheel-gestures'
-import { IconBookmark, IconList } from '@tabler/icons-vue'
+import { IconBookmark, IconColorSwatch, IconList } from '@tabler/icons-vue'
 
 import MushafPage from '@/features/quran/components/MushafPage.vue'
 import QuranPlayerPill from '@/features/quran/components/QuranPlayerPill.vue'
 import AyahActionSheet from '@/features/quran/components/AyahActionSheet.vue'
 import TafseerSheet from '@/features/quran/components/TafseerSheet.vue'
 import QuranIndexPanel from '@/features/quran/components/QuranIndexPanel.vue'
+import TajweedLegend from '@/features/quran/components/TajweedLegend.vue'
 import PageSlider from '@/features/quran/components/PageSlider.vue'
 import { useQuranStore } from '@/features/quran/store'
 import { useQuranBookmarks } from '@/features/quran/composables/useQuranBookmarks'
@@ -55,9 +56,14 @@ function openIndex(tab) {
   indexOpen.value = true
 }
 
+const legendOpen = ref(false)
+
 usePageHeader({
-  actions: [
+  actions: () => [
     { icon: IconList, label: 'السور', side: 'start', onClick: () => openIndex('surahs') },
+    ...(quranStore.tajweed
+      ? [{ icon: IconColorSwatch, label: 'ألوان التجويد', side: 'start', onClick: () => (legendOpen.value = true) }]
+      : []),
     { icon: IconBookmark, label: 'الإشارات المرجعية', onClick: () => openIndex('bookmarks') },
   ],
 })
@@ -476,6 +482,7 @@ usePageMeta(() => ({
     />
 
     <QuranIndexPanel v-model:tab="indexTab" :show="indexOpen" @close="indexOpen = false" />
+    <TajweedLegend :show="legendOpen" @close="legendOpen = false" />
   </main>
 </template>
 
