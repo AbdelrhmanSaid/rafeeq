@@ -18,7 +18,7 @@ const tabs = navigation.filter((item) => item.menus.includes('primary'))
       <RouterLink
         v-for="item in tabs"
         :key="item.name"
-        :to="{ name: item.name }"
+        :to="item.to?.() ?? { name: item.name }"
         class="tab-item"
         :class="{ 'is-active': isActive(item.name) }"
         :aria-current="isActive(item.name) ? 'page' : undefined"

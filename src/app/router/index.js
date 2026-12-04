@@ -47,7 +47,7 @@ const router = createRouter({
       path: '/quran/page/:page(\\d+)',
       name: 'quran-page',
       component: () => import('@/features/quran/views/QuranReaderView.vue'),
-      meta: { parent: 'quran', pageParam: true },
+      meta: { pageParam: true },
     },
 
     // Old public links: a surah, or an ayah with ?ayah=, opens on its Mushaf page.
