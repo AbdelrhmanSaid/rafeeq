@@ -4,7 +4,8 @@ import NotFoundView from '@/app/views/NotFoundView.vue'
 import { trackPageview } from '@/app/analytics'
 import { useMeta } from '@/shared/utils/head'
 import { useThemeStore } from '@/app/stores/theme'
-import { isVerse, pageOfAyah, verseKey } from '@/features/quran/lib/mushaf'
+import { clampPage, isVerse, pageOfAyah, verseKey } from '@/features/quran/lib/mushaf'
+import { useQuranStore } from '@/features/quran/store'
 import { SETTINGS_SECTION_LABELS } from '@/features/settings/lib/sections'
 
 function withEmbedAliases(routes) {
@@ -35,11 +36,9 @@ const router = createRouter({
     {
       path: '/quran',
       name: 'quran',
-      component: () => import('@/features/quran/views/QuranView.vue'),
-      meta: {
-        title: 'القرآن الكريم',
-        description: 'تصفح واستمع إلى سور القرآن الكريم كاملة مع مجموعة متنوعة من القراء.',
-        keywords: ['القرآن الكريم', 'تلاوة', 'قراء', 'سور', 'استماع'],
+      redirect: ({ path, query }) => {
+        const base = path.startsWith('/embed') ? '/embed' : ''
+        return { path: `${base}/quran/page/${clampPage(useQuranStore().lastPage)}`, query }
       },
     },
 

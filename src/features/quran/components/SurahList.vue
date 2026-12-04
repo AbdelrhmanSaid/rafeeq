@@ -1,5 +1,5 @@
 <script setup>
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
 import SearchableFavoritesList from '@/shared/ui/SearchableFavoritesList.vue'
 import AyahSearchResults from '@/features/quran/components/AyahSearchResults.vue'
 import surahs from '@/features/quran/data/surahs.js'
@@ -8,8 +8,8 @@ import { formatAyahCount, surahName, surahStartPage } from '@/features/quran/lib
 import { toArabicNumerals } from '@/shared/utils/arabic'
 import { STORAGE_KEYS } from '@/shared/constants/storageKeys'
 
-const search = defineModel('search', { type: String, default: '' })
-const shown = defineModel('shown', { type: Number })
+const search = ref('')
+const shown = ref()
 const ayat = reactive(useAyahSearch(search, shown))
 </script>
 
@@ -24,10 +24,6 @@ const ayat = reactive(useAyahSearch(search, shown))
     :item-label="(item) => surahName(item.id)"
     :hide-empty="ayat.isLoading || ayat.failed || ayat.total > 0"
   >
-    <template #before-list="{ search: text }">
-      <slot name="before-list" :search="text" />
-    </template>
-
     <template #after-list>
       <AyahSearchResults :results="ayat" />
     </template>

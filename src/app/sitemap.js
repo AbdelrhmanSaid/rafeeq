@@ -5,18 +5,7 @@ import { PAGE_STARTS } from '../features/quran/data/mushaf-index.js'
 const BASE_URL = 'https://rafeeq.me'
 
 // Checked against the router by sitemap.spec.js, so a new screen can't be left out.
-export const STATIC_ROUTES = [
-  '/',
-  '/quran',
-  '/azkar',
-  '/radio',
-  '/qibla',
-  '/sebha',
-  '/zakat',
-  '/settings',
-  '/more',
-  '/privacy',
-]
+export const STATIC_ROUTES = ['/', '/azkar', '/radio', '/qibla', '/sebha', '/zakat', '/settings', '/more', '/privacy']
 
 export function sitemapPaths() {
   return [
