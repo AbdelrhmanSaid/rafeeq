@@ -1,0 +1,37 @@
+import { PAGE_COUNT, pageFontFamily } from '@/features/quran/lib/mushaf'
+
+// Inks are Bootstrap's body colours, which a font palette can't read from a custom property.
+const SCHEMES = [
+  { scheme: 'light', ink: '#212529', basePalette: 0 },
+  { scheme: 'dark', ink: '#dee2e6', basePalette: 1 },
+]
+
+// The page fonts draw letters in palette entries 0, 13 and 14 and the ayah marker's fills in 11 and 12.
+const PALETTE_SIZE = 16
+const LETTER_ENTRIES = [0, 13, 14]
+const MARKER_ENTRIES = [11, 12]
+
+const STYLE_ID = 'mushaf-palettes'
+
+const colors = (entries, colorOf) => entries.map((entry) => `${entry} ${colorOf(entry)}`).join(', ')
+
+export function mushafPaletteCss() {
+  const families = Array.from({ length: PAGE_COUNT }, (_, i) => pageFontFamily(i + 1)).join(', ')
+  const allEntries = Array.from({ length: PALETTE_SIZE }, (_, entry) => entry)
+
+  return SCHEMES.flatMap(({ scheme, ink, basePalette }) => [
+    `@font-palette-values --mushaf-tajweed-${scheme} { font-family: ${families}; base-palette: ${basePalette}; ` +
+      `override-colors: ${colors(LETTER_ENTRIES, () => ink)}; }`,
+    `@font-palette-values --mushaf-plain-${scheme} { font-family: ${families}; ` +
+      `override-colors: ${colors(allEntries, (entry) => (MARKER_ENTRIES.includes(entry) ? 'transparent' : ink))}; }`,
+  ]).join('\n')
+}
+
+// Added at runtime: Lightning CSS drops a font-family list from @font-palette-values when it minifies.
+export function installMushafPalettes() {
+  if (document.getElementById(STYLE_ID)) return
+  const style = document.createElement('style')
+  style.id = STYLE_ID
+  style.textContent = mushafPaletteCss()
+  document.head.append(style)
+}

@@ -1,7 +1,7 @@
 import { computed, reactive } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import surahs from '@/features/quran/data/surahs.js'
-import { PAGE_COUNT, pageDataUrl, pageFontUrl, surahPages } from '@/features/quran/lib/mushaf'
+import { PAGE_COUNT, pageDataUrl, pageFontFamily, pageFontUrl, surahPages } from '@/features/quran/lib/mushaf'
 import { isNativeApp } from '@/shared/utils/platform'
 
 // Layout and font share one cache so a stored page always opens offline; rename it only if the files change.
@@ -78,8 +78,6 @@ async function fetchStored(url, check, signal) {
 const fetchLayout = (page, signal) => fetchStored(pageDataUrl(page), checkLayout, signal)
 const fetchFont = (page, signal) => fetchStored(pageFontUrl(page), checkFont, signal)
 
-const fontFamily = (page) => `mushaf-p${page}`
-
 const loaded = new Map()
 
 export function loadPage(page) {
@@ -87,7 +85,7 @@ export function loadPage(page) {
     const entry = { dropped: false, face: null }
     entry.promise = (async () => {
       const [data, font] = await Promise.all([fetchLayout(page), fetchFont(page)])
-      const face = new FontFace(fontFamily(page), font.value)
+      const face = new FontFace(pageFontFamily(page), font.value)
       try {
         await face.load()
       } catch (error) {
@@ -103,7 +101,7 @@ export function loadPage(page) {
         entry.face = face
         document.fonts.add(face)
       }
-      return { data: data.value, fontFamily: fontFamily(page) }
+      return { data: data.value, fontFamily: pageFontFamily(page) }
     })()
     entry.promise.catch(() => loaded.get(page) === entry && loaded.delete(page))
     loaded.set(page, entry)

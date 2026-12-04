@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, useTemp
 import { useOnline } from '@vueuse/core'
 import { IconRefresh } from '@tabler/icons-vue'
 import { loadPage } from '@/features/quran/lib/mushafStorage'
+import { installMushafPalettes } from '@/features/quran/lib/mushafPalettes'
 import {
   formatAyahCount,
   juzOfPage,
@@ -26,6 +27,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['tap', 'select'])
+
+installMushafPalettes()
 
 const online = useOnline()
 const data = shallowRef(null)
@@ -371,9 +374,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style lang="scss" scoped>
-@use 'sass:list';
-@use 'sass:string';
-
 @font-face {
   font-family: 'Mushaf Headings';
   font-display: block;
@@ -520,38 +520,6 @@ onBeforeUnmount(() => {
 
 [data-bs-theme='dark'] .is-tajweed .mushaf-sheet__lines {
   font-palette: --mushaf-tajweed-dark;
-}
-
-$page-fonts: ();
-@for $page from 1 through 604 {
-  $page-fonts: list.append($page-fonts, string.unquote('mushaf-p#{$page}'), comma);
-}
-
-// The page fonts draw letters in palette entries 0, 13 and 14 and the ayah marker's fills in 11 and 12.
-// Inks are Bootstrap's body colours, which a font palette can't read from a custom property.
-@each $scheme, $ink, $base in (light, #212529, 0), (dark, #dee2e6, 1) {
-  @font-palette-values --mushaf-tajweed-#{$scheme} {
-    font-family: $page-fonts;
-    base-palette: $base;
-    override-colors:
-      0 $ink,
-      13 $ink,
-      14 $ink;
-  }
-
-  $plain: ();
-  @for $entry from 0 through 15 {
-    $color: $ink;
-    @if $entry == 11 or $entry == 12 {
-      $color: transparent;
-    }
-    $plain: list.append($plain, $entry $color, comma);
-  }
-
-  @font-palette-values --mushaf-plain-#{$scheme} {
-    font-family: $page-fonts;
-    override-colors: $plain;
-  }
 }
 
 .mushaf-line {

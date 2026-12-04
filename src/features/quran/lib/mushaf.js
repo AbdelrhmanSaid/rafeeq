@@ -7,6 +7,7 @@ export const PAGE_COUNT = PAGE_STARTS.length
 // Served with the app: the page layouts and the Complex's V4 page fonts with their tajweed colours.
 export const pageDataUrl = (page) => `/data/mushaf/${page}.json`
 export const pageFontUrl = (page) => `/fonts/mushaf/p${page}.woff2`
+export const pageFontFamily = (page) => `mushaf-p${page}`
 
 export const isPage = (page) => Number.isInteger(page) && page >= 1 && page <= PAGE_COUNT
 export const clampPage = (page) => Math.min(PAGE_COUNT, Math.max(1, Math.round(Number(page)) || 1))
