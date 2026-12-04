@@ -5,6 +5,7 @@ import reciters from '@/features/quran/data/reciters.js'
 import readerBackgrounds, { DEFAULT_READER_BACKGROUND } from '@/features/quran/data/readerBackgrounds.js'
 import { STORAGE_KEYS } from '@/shared/constants/storageKeys'
 import { API } from '@/shared/constants/api'
+import { clampPage } from '@/features/quran/lib/mushaf'
 
 const DEFAULT_RECITER_ID = 51
 const DEFAULT_TAFSEER = 'ar.muyassar'
@@ -14,6 +15,8 @@ export const useQuranStore = defineStore('quran', () => {
   const currentTafseer = useLocalStorage(STORAGE_KEYS.currentTafseer, DEFAULT_TAFSEER)
   const lastPage = useLocalStorage(STORAGE_KEYS.quranLastPage, 0)
   const readerBackground = useLocalStorage(STORAGE_KEYS.quranReaderBackground, DEFAULT_READER_BACKGROUND)
+
+  const lastPageRoute = computed(() => ({ name: 'quran-page', params: { page: clampPage(lastPage.value) } }))
 
   // An unknown value, from an old or edited backup, reads as the default.
   const readerBackgroundOption = computed(
@@ -55,6 +58,7 @@ export const useQuranStore = defineStore('quran', () => {
     currentReciter,
     currentTafseer,
     lastPage,
+    lastPageRoute,
     readerBackground,
     readerBackgroundOption,
     reciter,

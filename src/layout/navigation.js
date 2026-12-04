@@ -9,7 +9,6 @@ import {
   IconLayoutGrid,
 } from '@tabler/icons-vue'
 import { useQuranStore } from '@/features/quran/store'
-import { clampPage } from '@/features/quran/lib/mushaf'
 
 export const navigation = [
   {
@@ -23,7 +22,7 @@ export const navigation = [
     label: 'القرآن',
     icon: IconBook,
     menus: ['primary'],
-    to: () => ({ name: 'quran-page', params: { page: clampPage(useQuranStore().lastPage) } }),
+    to: () => useQuranStore().lastPageRoute,
   },
   {
     name: 'azkar',

@@ -8,6 +8,9 @@ import PrayerTimes from '@/features/prayers/components/PrayerTimes.vue'
 import RandomAyah from '@/features/quran/components/RandomAyah.vue'
 import SunnahPrayers from '@/features/prayers/components/SunnahPrayers.vue'
 import QuickAzkar from '@/features/azkar/components/QuickAzkar.vue'
+import { useQuranStore } from '@/features/quran/store'
+
+const quran = useQuranStore()
 
 const now = useNow({ interval: 60_000 })
 
@@ -44,7 +47,7 @@ const today = computed(() =>
       <SunnahPrayers title="السنن الرواتب" />
     </HomeSection>
 
-    <HomeSection title="آية من القرآن" :to="{ name: 'quran' }" link-label="المصحف">
+    <HomeSection title="آية من القرآن" :to="quran.lastPageRoute" link-label="المصحف">
       <RandomAyah />
     </HomeSection>
 
