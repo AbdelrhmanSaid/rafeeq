@@ -1,33 +1,21 @@
 <script setup>
-import { computed, reactive, ref, watch } from 'vue'
-import { IconBook, IconChevronLeft, IconX } from '@tabler/icons-vue'
+import { computed, ref, watch } from 'vue'
+import { IconBook, IconChevronLeft } from '@tabler/icons-vue'
 import Page from '@/layout/Page.vue'
 import Heading from '@/shared/ui/Heading.vue'
-import SearchableFavoritesList from '@/shared/ui/SearchableFavoritesList.vue'
-import AyahSearchResults from '@/features/quran/components/AyahSearchResults.vue'
-import surahs from '@/features/quran/data/surahs.js'
+import SurahList from '@/features/quran/components/SurahList.vue'
+import BookmarkList from '@/features/quran/components/BookmarkList.vue'
 import { useQuranStore } from '@/features/quran/store'
-import { useAyahSearch } from '@/features/quran/composables/useAyahSearch'
 import { useQuranBookmarks } from '@/features/quran/composables/useQuranBookmarks'
-import {
-  formatAyahCount,
-  isPage,
-  pageOfAyah,
-  parseVerseKey,
-  readingSurahOfPage,
-  surahName,
-  surahStartPage,
-} from '@/features/quran/lib/mushaf'
+import { isPage, readingSurahOfPage, surahName } from '@/features/quran/lib/mushaf'
 import { toArabicNumerals } from '@/shared/utils/arabic'
-import { STORAGE_KEYS } from '@/shared/constants/storageKeys'
 
 const quranStore = useQuranStore()
-const { bookmarks, removeBookmark } = useQuranBookmarks()
+const { bookmarks } = useQuranBookmarks()
 
 const saved = history.state?.quranSearch
 const search = ref(saved?.text ?? '')
 const shown = ref(saved?.shown)
-const ayat = reactive(useAyahSearch(search, shown))
 
 watch([search, shown], ([text, count]) => {
   history.replaceState({ ...history.state, quranSearch: { text, shown: count } }, '')
@@ -37,17 +25,6 @@ const lastPage = computed(() => {
   const page = Number(quranStore.lastPage)
   return isPage(page) ? { page, surah: surahName(readingSurahOfPage(page)) } : null
 })
-
-const bookmarkRows = computed(() =>
-  bookmarks.value.map((bookmark) => {
-    const { surah, ayah } = parseVerseKey(bookmark.key)
-    return {
-      ...bookmark,
-      title: `${surahName(surah)} ${toArabicNumerals(ayah)}`,
-      page: pageOfAyah(surah, ayah),
-    }
-  }),
-)
 </script>
 
 <template>
@@ -59,18 +36,9 @@ const bookmarkRows = computed(() =>
       :share="true"
     />
 
-    <SearchableFavoritesList
-      v-model:search="search"
-      :items="surahs"
-      item-key="id"
-      :favorites-key="STORAGE_KEYS.quranFavorites"
-      placeholder="ابحث عن سورة أو آية"
-      label="ابحث عن سورة أو آية"
-      :item-label="(item) => surahName(item.id)"
-      :hide-empty="ayat.isLoading || ayat.failed || ayat.total > 0"
-    >
-      <template #before-list="{ search }">
-        <template v-if="!search">
+    <SurahList v-model:search="search" v-model:shown="shown">
+      <template #before-list="{ search: text }">
+        <template v-if="!text">
           <section v-if="lastPage" class="mb-4">
             <h2 class="list-title">متابعة القراءة</h2>
             <ul class="list-group">
@@ -80,119 +48,37 @@ const bookmarkRows = computed(() =>
                   class="stretched-link text-decoration-none text-reset d-flex align-items-center gap-3 min-w-0"
                 >
                   <IconBook class="continue__icon" size="1.25rem" aria-hidden="true" />
-                  <span class="surah-name fw-medium text-truncate">{{ lastPage.surah }}</span>
-                  <small class="surah-meta text-body-secondary">صفحة {{ toArabicNumerals(lastPage.page) }}</small>
+                  <span class="continue__name fw-medium text-truncate">{{ lastPage.surah }}</span>
+                  <small class="continue__meta text-body-secondary">صفحة {{ toArabicNumerals(lastPage.page) }}</small>
                   <IconChevronLeft class="continue__chevron" size="1.125rem" aria-hidden="true" />
                 </RouterLink>
               </li>
             </ul>
           </section>
 
-          <section v-if="bookmarkRows.length" class="mb-4">
+          <section v-if="bookmarks.length" class="mb-4">
             <h2 class="list-title">الإشارات المرجعية</h2>
-            <ul class="list-group">
-              <li
-                v-for="row in bookmarkRows"
-                :key="row.key"
-                class="list-group-item list-group-item-action bookmark-row"
-              >
-                <div class="d-flex align-items-center gap-3">
-                  <RouterLink
-                    :to="{ name: 'quran-page', params: { page: row.page }, query: { ayah: row.key } }"
-                    class="stretched-link text-decoration-none text-reset d-flex align-items-center gap-3 min-w-0 flex-grow-1"
-                  >
-                    <span class="bookmark-dot" :class="`mark-${row.color}`" aria-hidden="true"></span>
-                    <span class="surah-name fw-medium text-truncate">{{ row.title }}</span>
-                    <small class="surah-meta text-body-secondary">صفحة {{ toArabicNumerals(row.page) }}</small>
-                  </RouterLink>
-                  <button
-                    type="button"
-                    class="btn btn-flat btn-icon bookmark-row__remove position-relative z-1"
-                    :aria-label="`إزالة الإشارة المرجعية ${row.title}`"
-                    @click="removeBookmark(row.key)"
-                  >
-                    <IconX size="1.15rem" aria-hidden="true" />
-                  </button>
-                </div>
-              </li>
-            </ul>
+            <BookmarkList />
           </section>
         </template>
       </template>
-
-      <template #after-list>
-        <AyahSearchResults :results="ayat" />
-      </template>
-
-      <template #favorites-title>
-        <h2 class="list-title">السور المفضلة</h2>
-      </template>
-
-      <template #all-title>
-        <h2 class="list-title">كل السور</h2>
-      </template>
-
-      <template #default="{ item }">
-        <RouterLink
-          :to="{ name: 'quran-page', params: { page: surahStartPage(item.id) } }"
-          class="stretched-link text-decoration-none text-reset d-flex align-items-center gap-3 min-w-0 flex-grow-1"
-        >
-          <span class="list-index">{{ toArabicNumerals(item.id) }}</span>
-          <span class="surah-name fw-medium text-truncate">{{ surahName(item.id) }}</span>
-          <small class="surah-meta text-body-secondary">
-            <span>{{ item.isMeccan ? 'مكية' : 'مدنية' }}</span>
-            <span class="surah-meta__dot" aria-hidden="true"></span>
-            <span>{{ formatAyahCount(item.numberOfAyahs) }}</span>
-          </small>
-        </RouterLink>
-      </template>
-    </SearchableFavoritesList>
+    </SurahList>
   </Page>
 </template>
 
 <style lang="scss" scoped>
-.surah-name {
+.continue__name {
   flex-shrink: 0;
   max-width: calc(100% - 2.75rem);
 }
 
-.surah-meta {
+.continue__meta {
   display: block;
   min-width: 0;
   margin-inline-start: auto;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-/* A drawn dot, since a "·" beside Arabic numerals reads as the digit zero (٠). */
-.surah-meta__dot {
-  display: inline-block;
-  width: 3px;
-  height: 3px;
-  margin-inline: 0.375rem;
-  border-radius: 50%;
-  background: currentColor;
-  vertical-align: middle;
-}
-
-.bookmark-row {
-  padding-block: 0.375rem;
-}
-
-.bookmark-row__remove {
-  flex-shrink: 0;
-  margin-inline-end: -0.75rem;
-  border-radius: 50%;
-  color: var(--bs-secondary-color);
-}
-
-.bookmark-dot {
-  flex-shrink: 0;
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 50%;
-  background: var(--mark-solid);
 }
 
 .continue__icon {
