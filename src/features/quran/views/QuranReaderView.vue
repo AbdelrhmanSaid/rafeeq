@@ -11,6 +11,7 @@ import QuranPlayerPill from '@/features/quran/components/QuranPlayerPill.vue'
 import AyahActionSheet from '@/features/quran/components/AyahActionSheet.vue'
 import TafseerSheet from '@/features/quran/components/TafseerSheet.vue'
 import QuranIndexPanel from '@/features/quran/components/QuranIndexPanel.vue'
+import PageSlider from '@/features/quran/components/PageSlider.vue'
 import { useQuranStore } from '@/features/quran/store'
 import { useQuranBookmarks } from '@/features/quran/composables/useQuranBookmarks'
 import { useMushafRecitation } from '@/features/quran/composables/useMushafRecitation'
@@ -93,7 +94,11 @@ function prefetchAround(page) {
   }
 }
 
+const returnPage = ref(null)
+
 function settleOn(page) {
+  if (page === returnPage.value) returnPage.value = null
+  else if (Math.abs(page - current.value) > 1) returnPage.value = current.value
   current.value = page
   prefetchAround(page)
   // Reset now, not after the slots re-render, so a turn that follows at once slides from here.
@@ -438,6 +443,8 @@ usePageMeta(() => ({
     </div>
     <p class="visually-hidden" aria-live="polite">صفحة {{ toArabicNumerals(current) }}</p>
 
+    <PageSlider :page="current" :return-page="returnPage" :hidden="chrome.hidden" @go="turnTo" />
+
     <QuranPlayerPill
       v-if="online || recitation.playing.value"
       :playing="recitation.playing.value"
@@ -473,6 +480,8 @@ usePageMeta(() => ({
 
 <style lang="scss" scoped>
 .reader {
+  --page-slider-height: 3.25rem;
+
   position: fixed;
   inset: 0;
   background-color: var(--bs-body-bg);

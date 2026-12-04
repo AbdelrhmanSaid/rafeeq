@@ -71,13 +71,13 @@ const reciterStyle = computed(() => recordingStyle(quranStore.reciter))
 
 <style lang="scss" scoped>
 :global(.main-content-embed .player-pill) {
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--page-slider-height, 0px) + 0.75rem);
 }
 
 .player-pill {
   position: fixed;
   inset-inline: 0;
-  bottom: calc(var(--navbar-height) + env(safe-area-inset-bottom, 0px) + 0.75rem);
+  bottom: calc(var(--navbar-height) + env(safe-area-inset-bottom, 0px) + var(--page-slider-height, 0px) + 0.75rem);
   z-index: 1010;
   display: flex;
   align-items: center;
@@ -98,7 +98,7 @@ const reciterStyle = computed(() => recordingStyle(quranStore.reciter))
     opacity 0.2s ease;
 
   &.is-hidden {
-    transform: translateY(calc(100% + var(--navbar-height) + 1rem));
+    transform: translateY(calc(100% + var(--navbar-height) + var(--page-slider-height, 0px) + 1rem));
     opacity: 0;
     visibility: hidden;
     pointer-events: none;

@@ -90,6 +90,31 @@ describe('QuranReaderView', () => {
     expect(router.currentRoute.value.params.page).toBe('101')
   })
 
+  it('offers a way back to the page left by a jump, until it is taken', async () => {
+    let router
+    ;({ wrapper, router } = await open('/quran/page/100'))
+
+    await router.push('/quran/page/300')
+    await flushPromises()
+    const back = wrapper.find('.page-slider__return')
+    expect(back.attributes('aria-label')).toBe('العودة إلى صفحة ١٠٠')
+
+    await back.trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.params.page).toBe('100')
+    expect(wrapper.find('.page-slider__return').attributes('disabled')).toBeDefined()
+  })
+
+  it('keeps no way back after turning a single page', async () => {
+    ;({ wrapper } = await open('/quran/page/100'))
+
+    press('ArrowLeft')
+    vi.advanceTimersByTime(400)
+    await flushPromises()
+
+    expect(wrapper.find('.page-slider__return').attributes('disabled')).toBeDefined()
+  })
+
   it('corrects an address past either end to the page shown', async () => {
     let router
     ;({ wrapper, router } = await open('/quran/page/0'))
