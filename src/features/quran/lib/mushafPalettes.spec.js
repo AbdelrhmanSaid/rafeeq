@@ -23,14 +23,13 @@ describe('mushafPalettes', () => {
     }
   })
 
-  it('inks every entry of the plain palette and hides the ayah marker fills', () => {
+  it('inks the plain palette and hides the ayah marker fills and tajweed outlines', () => {
     const plain = rule(mushafPaletteCss(), '--mushaf-plain-light')
     expect(plain).toContain('0 #212529, 1 #212529')
-    expect(plain).toContain('11 transparent, 12 transparent, 13 #212529')
-    expect(plain).toContain('15 #212529;')
+    expect(plain).toContain('11 transparent, 12 transparent, 13 #212529, 14 transparent, 15 #212529;')
   })
 
-  it('keeps the tajweed colours of the scheme and inks only the letters', () => {
+  it('keeps the tajweed colours of the scheme and inks the letters, ayah numbers and outlines', () => {
     const dark = rule(mushafPaletteCss(), '--mushaf-tajweed-dark')
     expect(dark).toContain('base-palette: 1;')
     expect(dark).toContain('override-colors: 0 #dee2e6, 13 #dee2e6, 14 #dee2e6;')

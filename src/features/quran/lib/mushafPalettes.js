@@ -6,10 +6,11 @@ const SCHEMES = [
   { scheme: 'dark', ink: '#dee2e6', basePalette: 1 },
 ]
 
-// The page fonts draw letters in palette entries 0, 13 and 14 and the ayah marker's fills in 11 and 12.
+// The page fonts draw letters in palette entry 0, the ayah number in 13, the ayah marker's fills in 11 and 12,
+// and tajweed outlines around some marks in 14.
 const PALETTE_SIZE = 16
-const LETTER_ENTRIES = [0, 13, 14]
-const MARKER_ENTRIES = [11, 12]
+const INK_ENTRIES = [0, 13, 14]
+const PLAIN_HIDDEN_ENTRIES = [11, 12, 14]
 
 const STYLE_ID = 'mushaf-palettes'
 
@@ -21,9 +22,9 @@ export function mushafPaletteCss() {
 
   return SCHEMES.flatMap(({ scheme, ink, basePalette }) => [
     `@font-palette-values --mushaf-tajweed-${scheme} { font-family: ${families}; base-palette: ${basePalette}; ` +
-      `override-colors: ${colors(LETTER_ENTRIES, () => ink)}; }`,
+      `override-colors: ${colors(INK_ENTRIES, () => ink)}; }`,
     `@font-palette-values --mushaf-plain-${scheme} { font-family: ${families}; ` +
-      `override-colors: ${colors(allEntries, (entry) => (MARKER_ENTRIES.includes(entry) ? 'transparent' : ink))}; }`,
+      `override-colors: ${colors(allEntries, (entry) => (PLAIN_HIDDEN_ENTRIES.includes(entry) ? 'transparent' : ink))}; }`,
   ]).join('\n')
 }
 
