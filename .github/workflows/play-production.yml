@@ -1,0 +1,80 @@
+name: Google Play production
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play-production
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # The Play service account secret lives in this environment.
+    environment: play-internal
+
+    steps:
+      - name: Promote the internal testing release to production
+        shell: bash
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          API: https://androidpublisher.googleapis.com/androidpublisher/v3/applications/me.rafeeq.twa
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${PLAY_SERVICE_ACCOUNT_JSON:?Missing Play service account}"
+
+          key_file="$RUNNER_TEMP/play-key.pem"
+          trap 'rm -f "$key_file"' EXIT
+          jq -r .private_key <<<"$PLAY_SERVICE_ACCOUNT_JSON" > "$key_file"
+          email=$(jq -r .client_email <<<"$PLAY_SERVICE_ACCOUNT_JSON")
+          unset PLAY_SERVICE_ACCOUNT_JSON
+
+          b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+          now=$(date +%s)
+          header=$(printf '{"alg":"RS256","typ":"JWT"}' | b64url)
+          claims=$(jq -nc --arg iss "$email" --argjson iat "$now" '{
+            iss: $iss,
+            scope: "https://www.googleapis.com/auth/androidpublisher",
+            aud: "https://oauth2.googleapis.com/token",
+            iat: $iat,
+            exp: ($iat + 600)
+          }' | b64url)
+          signature=$(printf '%s.%s' "$header" "$claims" | openssl dgst -sha256 -sign "$key_file" | b64url)
+          token=$(curl -sS --fail-with-body https://oauth2.googleapis.com/token \
+            --data-urlencode grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer \
+            --data-urlencode assertion="$header.$claims.$signature" | jq -r .access_token)
+          echo "::add-mask::$token"
+
+          play() { curl -sS --fail-with-body -H "Authorization: Bearer $token" -H 'Content-Type: application/json' "$@"; }
+
+          edit=$(play -X POST "$API/edits" -d '{}' | jq -r .id)
+
+          release=$(play "$API/edits/$edit/tracks/internal" |
+            jq -c '[.releases[]? | select(.status == "completed")] | first // empty')
+          if [ -z "$release" ]; then
+            echo "::error::No completed release on internal testing"
+            exit 1
+          fi
+          codes=$(jq -c .versionCodes <<<"$release")
+
+          live=$(play "$API/edits/$edit/tracks/production" |
+            jq -c '[.releases[]? | select(.status == "completed")] | first | .versionCodes // empty')
+          if [ "$live" = "$codes" ]; then
+            echo "Version $codes is already on production."
+            play -X DELETE "$API/edits/$edit" > /dev/null
+            exit 0
+          fi
+
+          jq -c '{
+            track: "production",
+            releases: [{name, versionCodes, releaseNotes, status: "completed"} | with_entries(select(.value != null))]
+          }' <<<"$release" | play -X PUT "$API/edits/$edit/tracks/production" -d @- > /dev/null
+          play -X POST "$API/edits/$edit:commit" > /dev/null
+
+          echo "Sent version $codes from internal testing to production."
