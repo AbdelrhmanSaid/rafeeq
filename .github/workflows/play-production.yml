@@ -35,6 +35,15 @@ jobs:
           email=$(jq -r .client_email <<<"$PLAY_SERVICE_ACCOUNT_JSON")
           unset PLAY_SERVICE_ACCOUNT_JSON
 
+          request() {
+            local body
+            if ! body=$(curl -sS --fail-with-body "$@"); then
+              printf '%s\n' "$body" >&2
+              return 1
+            fi
+            printf '%s' "$body"
+          }
+
           b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
           now=$(date +%s)
           header=$(printf '{"alg":"RS256","typ":"JWT"}' | b64url)
@@ -46,12 +55,15 @@ jobs:
             exp: ($iat + 600)
           }' | b64url)
           signature=$(printf '%s.%s' "$header" "$claims" | openssl dgst -sha256 -sign "$key_file" | b64url)
-          token=$(curl -sS --fail-with-body https://oauth2.googleapis.com/token \
+          token=$(request https://oauth2.googleapis.com/token \
             --data-urlencode grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer \
             --data-urlencode assertion="$header.$claims.$signature" | jq -r .access_token)
           echo "::add-mask::$token"
 
-          play() { curl -sS --fail-with-body -H "Authorization: Bearer $token" -H 'Content-Type: application/json' "$@"; }
+          play() {
+            request -H "Authorization: Bearer $token" -H 'Content-Type: application/json' "$@" ||
+              { echo "Play API call failed: $*" >&2; return 1; }
+          }
 
           edit=$(play -X POST "$API/edits" -d '{}' | jq -r .id)
 
