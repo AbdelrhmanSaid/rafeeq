@@ -59,6 +59,8 @@ const router = createRouter({
         const surah = Number(params.surah)
         const ayah = Number(query.ayah) || 1
         if (!isVerse(surah, ayah)) return { path: `${base}/quran`, query: {} }
+        // The store picks the page index of the Mushaf being read.
+        useQuranStore()
         return {
           path: `${base}/quran/page/${pageOfAyah(surah, ayah)}`,
           query: { ...query, ayah: query.ayah ? verseKey(surah, ayah) : undefined },

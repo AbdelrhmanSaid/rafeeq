@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useOnline } from '@vueuse/core'
 import { IconRefresh } from '@tabler/icons-vue'
-import { loadPage, loadUthmaniPage } from '@/features/quran/lib/mushafStorage'
+import { loadMushafPage } from '@/features/quran/lib/mushafStorage'
 import { installMushafPalettes } from '@/features/quran/lib/mushafPalettes'
 import {
   formatAyahCount,
@@ -13,6 +13,7 @@ import {
   surahOfPage,
 } from '@/features/quran/lib/mushaf'
 import surahs from '@/features/quran/data/surahs.js'
+import { DEFAULT_MUSHAF_SCRIPT, OLD_PRINT_SCRIPT } from '@/features/quran/data/mushafScripts.js'
 import { toArabicNumerals } from '@/shared/utils/arabic'
 import LoadingState from '@/shared/ui/LoadingState.vue'
 
@@ -24,7 +25,7 @@ const props = defineProps({
   revealKey: { type: String, default: null },
   bookmarks: { type: Map, default: () => new Map() },
   tajweed: { type: Boolean, default: false },
-  uthmani: { type: Boolean, default: false },
+  script: { type: String, default: DEFAULT_MUSHAF_SCRIPT },
 })
 
 const emit = defineEmits(['tap', 'select'])
@@ -45,7 +46,7 @@ async function load() {
   clearTimeout(slowTimer)
   slowTimer = setTimeout(() => (slow.value = true), 250)
   try {
-    const page = await (props.uthmani ? loadUthmaniPage : loadPage)(props.page)
+    const page = await loadMushafPage(props.script, props.page)
     if (id !== loadId) return
     data.value = page.data
     fontFamily.value = page.fontFamily
@@ -59,7 +60,7 @@ async function load() {
   }
 }
 
-watch([() => props.page, () => props.uthmani], load, { immediate: true })
+watch([() => props.page, () => props.script], load, { immediate: true })
 
 const linesBox = useTemplateRef('linesBox')
 const probe = useTemplateRef('probe')
@@ -292,7 +293,7 @@ onBeforeUnmount(() => {
     <div
       v-if="data"
       class="mushaf-sheet"
-      :class="{ 'is-opening': page <= 2, 'is-tajweed': tajweed && !uthmani, 'is-uthmani': uthmani }"
+      :class="{ 'is-opening': page <= 2, 'is-tajweed': tajweed, 'is-old-print': script === OLD_PRINT_SCRIPT }"
       :style="{ '--page-font': fontFamily, '--surah-lines': bannerSurahs.length, '--glyph-scale': glyphScale }"
     >
       <!-- Not a <header>: a second banner landmark tells a screen reader nothing. -->
@@ -521,6 +522,11 @@ onBeforeUnmount(() => {
   font-palette: --mushaf-tajweed-light;
 }
 
+/* The V1 page fonts draw a line about 14% narrower than the V4 ones at the same size. */
+.is-old-print {
+  --script-scale: 1.16;
+}
+
 [data-bs-theme='dark'] .mushaf-sheet__lines {
   font-palette: --mushaf-plain-dark;
 }
@@ -540,7 +546,7 @@ onBeforeUnmount(() => {
 
   // Only the glyphs shrink, so the line and the ayah box the tint is measured from keep their height.
   .ayah__glyphs {
-    font-size: calc(1em * var(--fit, 1) * var(--glyph-scale));
+    font-size: calc(1em * var(--fit, 1) * var(--glyph-scale) * var(--script-scale, 1));
   }
 
   &.is-centered {

@@ -2,6 +2,10 @@ import { computed, reactive } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import surahs from '@/features/quran/data/surahs.js'
 import {
+  MADINAH_PAGES,
+  oldPrintPageDataUrl,
+  oldPrintPageFontFamily,
+  oldPrintPageFontUrl,
   PAGE_COUNT,
   pageDataUrl,
   pageFontFamily,
@@ -11,6 +15,7 @@ import {
   uthmaniPageDataUrl,
 } from '@/features/quran/lib/mushaf'
 import { isNativeApp } from '@/shared/utils/platform'
+import { OLD_PRINT_SCRIPT, UTHMANI_SCRIPT } from '@/features/quran/data/mushafScripts.js'
 
 // Layout and font share one cache so a stored page always opens offline; rename it only if the files change.
 const CACHE_NAME = 'mushaf-v4'
@@ -89,20 +94,20 @@ const fetchFont = (page, signal) => fetchStored(pageFontUrl(page), checkFont, si
 
 const loaded = new Map()
 
-export function loadPage(page) {
-  if (!loaded.has(page)) {
-    const entry = { dropped: false, face: null }
+function loadGlyphPage(key, page, { dataUrl, fontUrl, fontFamily, counts }) {
+  if (!loaded.has(key)) {
+    const entry = { page, dropped: false, face: null }
     entry.promise = (async () => {
-      const [data, font] = await Promise.all([fetchLayout(page), fetchFont(page)])
-      const face = new FontFace(pageFontFamily(page), font.value)
+      const [data, font] = await Promise.all([fetchStored(dataUrl, checkLayout), fetchStored(fontUrl, checkFont)])
+      const face = new FontFace(fontFamily, font.value)
       try {
         await face.load()
       } catch (error) {
         const cache = await openCache()
-        await cache?.delete(pageFontUrl(page))
+        await cache?.delete(fontUrl)
         throw error
       }
-      if (data.saved && font.saved && !packaged) {
+      if (counts && data.saved && font.saved && !packaged) {
         storedPages.add(page)
         recordReadSurahs([page])
       }
@@ -110,13 +115,30 @@ export function loadPage(page) {
         entry.face = face
         document.fonts.add(face)
       }
-      return { data: data.value, fontFamily: pageFontFamily(page) }
+      return { data: data.value, fontFamily }
     })()
-    entry.promise.catch(() => loaded.get(page) === entry && loaded.delete(page))
-    loaded.set(page, entry)
+    entry.promise.catch(() => loaded.get(key) === entry && loaded.delete(key))
+    loaded.set(key, entry)
   }
-  return loaded.get(page).promise
+  return loaded.get(key).promise
 }
+
+export const loadPage = (page) =>
+  loadGlyphPage(page, page, {
+    dataUrl: pageDataUrl(page),
+    fontUrl: pageFontUrl(page),
+    fontFamily: pageFontFamily(page),
+    counts: true,
+  })
+
+// Downloads hold the Madinah pages only, so an old print page read offline doesn't count as downloaded.
+export const loadOldPrintPage = (page) =>
+  loadGlyphPage(`old:${page}`, page, {
+    dataUrl: oldPrintPageDataUrl(page),
+    fontUrl: oldPrintPageFontUrl(page),
+    fontFamily: oldPrintPageFontFamily(page),
+    counts: false,
+  })
 
 const uthmaniLoaded = new Map()
 
@@ -133,13 +155,17 @@ export function loadUthmaniPage(page) {
   return uthmaniLoaded.get(page)
 }
 
+const loaders = { [UTHMANI_SCRIPT]: loadUthmaniPage, [OLD_PRINT_SCRIPT]: loadOldPrintPage }
+
+export const loadMushafPage = (script, page) => (loaders[script] ?? loadPage)(page)
+
 // Fonts are about 80 KB each, so only pages near the reader stay registered.
 export function keepPagesNear(page, distance = 4) {
-  for (const [other, entry] of loaded) {
-    if (Math.abs(other - page) <= distance) continue
+  for (const [key, entry] of loaded) {
+    if (Math.abs(entry.page - page) <= distance) continue
     entry.dropped = true
     if (entry.face) document.fonts.delete(entry.face)
-    loaded.delete(other)
+    loaded.delete(key)
   }
   for (const other of uthmaniLoaded.keys()) {
     if (Math.abs(other - page) > distance) uthmaniLoaded.delete(other)
@@ -182,7 +208,7 @@ function surahsOnPage(page) {
   if (!surahsByPage) {
     surahsByPage = new Map()
     for (const { id } of surahs) {
-      for (const p of surahPages(id)) surahsByPage.set(p, [...(surahsByPage.get(p) ?? []), id])
+      for (const p of surahPages(id, MADINAH_PAGES)) surahsByPage.set(p, [...(surahsByPage.get(p) ?? []), id])
     }
   }
   return surahsByPage.get(page) ?? []
@@ -192,14 +218,16 @@ function recordReadSurahs(pages) {
   const complete = new Set()
   for (const page of pages) {
     for (const surah of surahsOnPage(page)) {
-      if (!downloadedSet.value.has(surah) && surahPages(surah).every((p) => storedPages.has(p))) complete.add(surah)
+      if (!downloadedSet.value.has(surah) && surahPages(surah, MADINAH_PAGES).every((p) => storedPages.has(p)))
+        complete.add(surah)
     }
   }
   if (complete.size) downloaded.value = [...downloaded.value, ...complete]
 }
 
 const isSurahDownloaded = (surah) =>
-  packaged || (downloadedSet.value.has(surah) && surahPages(surah).every((page) => storedPages.has(page)))
+  packaged ||
+  (downloadedSet.value.has(surah) && surahPages(surah, MADINAH_PAGES).every((page) => storedPages.has(page)))
 
 export const hasMushafDownloads = () => !packaged && downloaded.value.length > 0
 
@@ -209,23 +237,23 @@ export const mushafDownloads = {
   isDownloaded: (key) => isSurahDownloaded(Number(key)),
   async download(key, { signal } = {}) {
     const surah = Number(key)
-    const pages = surahPages(surah)
+    const pages = surahPages(surah, MADINAH_PAGES)
     await downloadPages(pages, signal)
     signal?.throwIfAborted()
     if (!downloadedSet.value.has(surah)) downloaded.value = [...downloaded.value, surah]
     for (const page of pages) unfinished.delete(page)
   },
   async discard(key) {
-    const pages = surahPages(Number(key)).filter((page) => unfinished.has(page))
-    const kept = new Set(downloaded.value.flatMap((id) => surahPages(id)))
+    const pages = surahPages(Number(key), MADINAH_PAGES).filter((page) => unfinished.has(page))
+    const kept = new Set(downloaded.value.flatMap((id) => surahPages(id, MADINAH_PAGES)))
     for (const page of pages) unfinished.delete(page)
     await removePages(pages.filter((page) => !kept.has(page)))
   },
   async remove(key) {
     const surah = Number(key)
     downloaded.value = downloaded.value.filter((id) => id !== surah)
-    const kept = new Set(downloaded.value.flatMap((id) => surahPages(id)))
-    await removePages(surahPages(surah).filter((page) => !kept.has(page)))
+    const kept = new Set(downloaded.value.flatMap((id) => surahPages(id, MADINAH_PAGES)))
+    await removePages(surahPages(surah, MADINAH_PAGES).filter((page) => !kept.has(page)))
   },
   async removeAll() {
     downloaded.value = []

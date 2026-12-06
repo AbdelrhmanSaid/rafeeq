@@ -7,7 +7,7 @@ const quranStore = useQuranStore()
 
 <template>
   <SettingsToggle
-    v-if="!quranStore.uthmani"
+    v-if="quranStore.hasTajweed"
     v-model="quranStore.tajweed"
     title="ألوان التجويد"
     description="تلوين أحكام التجويد في صفحات المصحف"

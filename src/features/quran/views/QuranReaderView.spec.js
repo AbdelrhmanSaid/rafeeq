@@ -6,7 +6,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import QuranReaderView from '@/features/quran/views/QuranReaderView.vue'
 
 vi.mock('@/features/quran/lib/mushafStorage', () => ({
-  loadPage: vi.fn(() => new Promise(() => {})),
+  loadMushafPage: vi.fn(() => new Promise(() => {})),
   keepPagesNear: vi.fn(),
 }))
 

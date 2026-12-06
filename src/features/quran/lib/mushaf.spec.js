@@ -1,12 +1,15 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import {
   ayahIndex,
   clampPage,
   juzOfPage,
+  MADINAH_PAGES,
+  OLD_PRINT_PAGES,
   pageOfAyah,
   parseVerseKey,
   plainSurahName,
   readingSurahOfPage,
+  setPageIndex,
   surahOfPage,
   surahPages,
   surahStartPage,
@@ -76,6 +79,27 @@ describe('mushaf', () => {
     expect(juzOfPage(1)).toBe(1)
     expect(juzOfPage(293)).toBe(15)
     expect(juzOfPage(604)).toBe(30)
+  })
+
+  describe('in the old print', () => {
+    afterEach(() => setPageIndex(MADINAH_PAGES))
+
+    it('starts al-Fajr at the top of page 593, where the Madinah pages carry the end of al-Ghashiyah', () => {
+      expect(pageOfAyah(88, 23, MADINAH_PAGES)).toBe(593)
+      expect(pageOfAyah(88, 23, OLD_PRINT_PAGES)).toBe(592)
+
+      setPageIndex(OLD_PRINT_PAGES)
+
+      expect(surahOfPage(593)).toBe(89)
+      expect(readingSurahOfPage(593)).toBe(89)
+      expect(surahPages(88)).toEqual([592])
+    })
+
+    it('leaves an index passed in alone', () => {
+      setPageIndex(OLD_PRINT_PAGES)
+
+      expect(surahPages(88, MADINAH_PAGES)).toEqual([592, 593])
+    })
   })
 
   it('writes surah names without vowel marks for small print', () => {

@@ -7,7 +7,7 @@ import MushafPage from '@/features/quran/components/MushafPage.vue'
 const page = JSON.parse(readFileSync(resolve(process.cwd(), 'public/data/mushaf/3.json'), 'utf8'))
 
 vi.mock('@/features/quran/lib/mushafStorage', () => ({
-  loadPage: vi.fn(async () => ({ data: page, fontFamily: 'p3' })),
+  loadMushafPage: vi.fn(async () => ({ data: page, fontFamily: 'p3' })),
 }))
 
 const pointer = (target, type, { id = 1, x = 100, y = 100, kind = 'touch', primary = true } = {}) =>
@@ -92,8 +92,8 @@ describe('MushafPage', () => {
 
 describe('MushafPage, not downloaded', () => {
   it('still says which page it is, with its surah and juz', async () => {
-    const { loadPage } = await import('@/features/quran/lib/mushafStorage')
-    loadPage.mockRejectedValueOnce(new Error('offline'))
+    const { loadMushafPage } = await import('@/features/quran/lib/mushafStorage')
+    loadMushafPage.mockRejectedValueOnce(new Error('offline'))
     const wrapper = mount(MushafPage, { props: { page: 293 } })
     await flushPromises()
 
@@ -101,6 +101,24 @@ describe('MushafPage, not downloaded', () => {
     expect(where).toContain('صفحة ٢٩٣')
     expect(where).toContain('الإسراء')
     expect(where).toContain('الجزء ١٥')
+    wrapper.unmount()
+  })
+})
+
+describe('MushafPage, in another Mushaf', () => {
+  it('loads its page again when the Mushaf changes', async () => {
+    const { loadMushafPage } = await import('@/features/quran/lib/mushafStorage')
+    loadMushafPage.mockClear()
+    const wrapper = mount(MushafPage, { props: { page: 593 } })
+    await flushPromises()
+
+    await wrapper.setProps({ script: 'madinah-old' })
+    await flushPromises()
+
+    expect(loadMushafPage.mock.calls).toEqual([
+      ['madinah', 593],
+      ['madinah-old', 593],
+    ])
     wrapper.unmount()
   })
 })

@@ -1,4 +1,6 @@
 # Generated Mushaf data, kept minified.
 public/data/mushaf/
 public/data/mushaf-uthmani/
+public/data/mushaf-v1/
 src/features/quran/data/mushaf-index.js
+src/features/quran/data/mushaf-index-v1.js
