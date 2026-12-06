@@ -32,6 +32,7 @@ export const STORAGE_KEYS = {
   quranLastPage: 'quran-last-page',
   quranReaderBackground: 'quran-reader-background',
   quranTajweed: 'quran-tajweed',
+  quranMushafScript: 'quran-mushaf-script',
   radioFavorites: 'radioFavorites',
 
   sebhaCount: 'sebha-count',

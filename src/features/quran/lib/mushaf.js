@@ -9,6 +9,10 @@ export const pageDataUrl = (page) => `/data/mushaf/${page}.json`
 export const pageFontUrl = (page) => `/fonts/mushaf/p${page}.woff2`
 export const pageFontFamily = (page) => `mushaf-p${page}`
 
+// The same pages and lines in Unicode text, drawn by the Complex's Uthmanic Hafs font.
+export const uthmaniPageDataUrl = (page) => `/data/mushaf-uthmani/${page}.json`
+export const UTHMANI_FONT_FAMILY = 'Uthmanic Hafs'
+
 export const isPage = (page) => Number.isInteger(page) && page >= 1 && page <= PAGE_COUNT
 export const clampPage = (page) => Math.min(PAGE_COUNT, Math.max(1, Math.round(Number(page)) || 1))
 

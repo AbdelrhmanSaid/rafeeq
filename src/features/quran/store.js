@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { computed, watch } from 'vue'
 import reciters from '@/features/quran/data/reciters.js'
 import readerBackgrounds, { DEFAULT_READER_BACKGROUND } from '@/features/quran/data/readerBackgrounds.js'
+import { DEFAULT_MUSHAF_SCRIPT, UTHMANI_SCRIPT } from '@/features/quran/data/mushafScripts.js'
 import { STORAGE_KEYS } from '@/shared/constants/storageKeys'
 import { API } from '@/shared/constants/api'
 import { clampPage } from '@/features/quran/lib/mushaf'
@@ -16,6 +17,8 @@ export const useQuranStore = defineStore('quran', () => {
   const lastPage = useLocalStorage(STORAGE_KEYS.quranLastPage, 0)
   const readerBackground = useLocalStorage(STORAGE_KEYS.quranReaderBackground, DEFAULT_READER_BACKGROUND)
   const tajweed = useLocalStorage(STORAGE_KEYS.quranTajweed, false)
+  const mushafScript = useLocalStorage(STORAGE_KEYS.quranMushafScript, DEFAULT_MUSHAF_SCRIPT)
+  const uthmani = computed(() => mushafScript.value === UTHMANI_SCRIPT)
 
   const lastPageRoute = computed(() => ({ name: 'quran-page', params: { page: clampPage(lastPage.value) } }))
 
@@ -64,6 +67,8 @@ export const useQuranStore = defineStore('quran', () => {
     readerBackgroundOption,
     reciter,
     tajweed,
+    mushafScript,
+    uthmani,
     surahAudioUrl,
     fetchAyahTimings,
     changeReciter,

@@ -62,6 +62,17 @@ describe('mushafDownloads', () => {
 
   afterEach(() => vi.unstubAllGlobals())
 
+  it('loads an Uthmani page from its layout alone, without counting it as downloaded', async () => {
+    Object.defineProperty(document, 'fonts', { value: { load: async () => [] }, configurable: true })
+
+    const page = await storage.loadUthmaniPage(3)
+    delete document.fonts
+
+    expect(page.fontFamily).toBe('Uthmanic Hafs')
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/data/mushaf-uthmani/3.json'])
+    expect(storage.storedPages.size).toBe(0)
+  })
+
   it('downloads every page of a surah and records it', async () => {
     await storage.mushafDownloads.download('2')
 

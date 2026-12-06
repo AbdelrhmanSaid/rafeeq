@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useOnline } from '@vueuse/core'
 import { IconRefresh } from '@tabler/icons-vue'
-import { loadPage } from '@/features/quran/lib/mushafStorage'
+import { loadPage, loadUthmaniPage } from '@/features/quran/lib/mushafStorage'
 import { installMushafPalettes } from '@/features/quran/lib/mushafPalettes'
 import {
   formatAyahCount,
@@ -24,6 +24,7 @@ const props = defineProps({
   revealKey: { type: String, default: null },
   bookmarks: { type: Map, default: () => new Map() },
   tajweed: { type: Boolean, default: false },
+  uthmani: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['tap', 'select'])
@@ -44,7 +45,7 @@ async function load() {
   clearTimeout(slowTimer)
   slowTimer = setTimeout(() => (slow.value = true), 250)
   try {
-    const page = await loadPage(props.page)
+    const page = await (props.uthmani ? loadUthmaniPage : loadPage)(props.page)
     if (id !== loadId) return
     data.value = page.data
     fontFamily.value = page.fontFamily
@@ -58,7 +59,7 @@ async function load() {
   }
 }
 
-watch(() => props.page, load, { immediate: true })
+watch([() => props.page, () => props.uthmani], load, { immediate: true })
 
 const linesBox = useTemplateRef('linesBox')
 const probe = useTemplateRef('probe')
@@ -291,7 +292,7 @@ onBeforeUnmount(() => {
     <div
       v-if="data"
       class="mushaf-sheet"
-      :class="{ 'is-opening': page <= 2, 'is-tajweed': tajweed }"
+      :class="{ 'is-opening': page <= 2, 'is-tajweed': tajweed && !uthmani, 'is-uthmani': uthmani }"
       :style="{ '--page-font': fontFamily, '--surah-lines': bannerSurahs.length, '--glyph-scale': glyphScale }"
     >
       <!-- Not a <header>: a second banner landmark tells a screen reader nothing. -->
@@ -384,6 +385,12 @@ onBeforeUnmount(() => {
   font-family: 'Surah Names';
   font-display: block;
   src: url('@/features/quran/assets/fonts/surah-names.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Uthmanic Hafs';
+  font-display: block;
+  src: url('@/features/quran/assets/fonts/uthmanic-hafs.woff2') format('woff2');
 }
 
 .mushaf-page {

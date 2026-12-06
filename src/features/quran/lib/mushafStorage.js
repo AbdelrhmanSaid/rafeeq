@@ -1,7 +1,15 @@
 import { computed, reactive } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import surahs from '@/features/quran/data/surahs.js'
-import { PAGE_COUNT, pageDataUrl, pageFontFamily, pageFontUrl, surahPages } from '@/features/quran/lib/mushaf'
+import {
+  PAGE_COUNT,
+  pageDataUrl,
+  pageFontFamily,
+  pageFontUrl,
+  surahPages,
+  UTHMANI_FONT_FAMILY,
+  uthmaniPageDataUrl,
+} from '@/features/quran/lib/mushaf'
 import { isNativeApp } from '@/shared/utils/platform'
 
 // Layout and font share one cache so a stored page always opens offline; rename it only if the files change.
@@ -110,6 +118,21 @@ export function loadPage(page) {
   return loaded.get(page).promise
 }
 
+const uthmaniLoaded = new Map()
+
+// One font draws every Uthmani page, so only the page's layout is fetched.
+export function loadUthmaniPage(page) {
+  if (!uthmaniLoaded.has(page)) {
+    const promise = Promise.all([
+      fetchStored(uthmaniPageDataUrl(page), checkLayout),
+      document.fonts.load(`1em '${UTHMANI_FONT_FAMILY}'`),
+    ]).then(([data]) => ({ data: data.value, fontFamily: UTHMANI_FONT_FAMILY }))
+    promise.catch(() => uthmaniLoaded.get(page) === promise && uthmaniLoaded.delete(page))
+    uthmaniLoaded.set(page, promise)
+  }
+  return uthmaniLoaded.get(page)
+}
+
 // Fonts are about 80 KB each, so only pages near the reader stay registered.
 export function keepPagesNear(page, distance = 4) {
   for (const [other, entry] of loaded) {
@@ -117,6 +140,9 @@ export function keepPagesNear(page, distance = 4) {
     entry.dropped = true
     if (entry.face) document.fonts.delete(entry.face)
     loaded.delete(other)
+  }
+  for (const other of uthmaniLoaded.keys()) {
+    if (Math.abs(other - page) > distance) uthmaniLoaded.delete(other)
   }
 }
 

@@ -17,7 +17,7 @@ import { useQuranStore } from '@/features/quran/store'
 import { useQuranBookmarks } from '@/features/quran/composables/useQuranBookmarks'
 import { useMushafRecitation } from '@/features/quran/composables/useMushafRecitation'
 import { useReaderBackground } from '@/features/quran/composables/useReaderBackground'
-import { keepPagesNear, loadPage } from '@/features/quran/lib/mushafStorage'
+import { keepPagesNear, loadPage, loadUthmaniPage } from '@/features/quran/lib/mushafStorage'
 import {
   AYAH_COUNT,
   PAGE_COUNT,
@@ -61,7 +61,7 @@ const legendOpen = ref(false)
 usePageHeader({
   actions: () => [
     { icon: IconList, label: 'السور', side: 'start', onClick: () => openIndex('surahs') },
-    ...(quranStore.tajweed
+    ...(quranStore.tajweed && !quranStore.uthmani
       ? [{ icon: IconColorSwatch, label: 'ألوان التجويد', side: 'start', onClick: () => (legendOpen.value = true) }]
       : []),
     { icon: IconBookmark, label: 'الإشارات المرجعية', onClick: () => openIndex('bookmarks') },
@@ -101,7 +101,7 @@ const pageWidth = () => pager.value?.getBoundingClientRect().width || window.inn
 
 function prefetchAround(page) {
   for (const near of [page + 1, page - 1, page + 2, page - 2]) {
-    if (near >= 1 && near <= PAGE_COUNT) loadPage(near).catch(() => {})
+    if (near >= 1 && near <= PAGE_COUNT) (quranStore.uthmani ? loadUthmaniPage : loadPage)(near).catch(() => {})
   }
 }
 
@@ -433,6 +433,7 @@ usePageMeta(() => ({
             :reveal-key="page === current ? (flashKey ?? recitation.playingKey.value) : null"
             :bookmarks="bookmarkColors"
             :tajweed="quranStore.tajweed"
+            :uthmani="quranStore.uthmani"
             @tap="onTap"
             @select="onSelect"
           />
