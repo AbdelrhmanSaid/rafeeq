@@ -6,7 +6,7 @@ import { zipSync } from 'fflate'
 import { buildInfo } from './build-info.js'
 
 // Raise to a Play release's versionCode when web code starts to need native code that release added.
-const MIN_NATIVE_VERSION = 14
+const MIN_NATIVE_VERSION = 13
 
 const SOURCE = 'dist-app'
 const TARGET = join('dist', 'app-update')
