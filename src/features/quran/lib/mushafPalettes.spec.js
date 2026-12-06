@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { installMushafPalettes, mushafPaletteCss } from './mushafPalettes'
+import { installMushafPalettes, mushafPaletteCss, tajweedTextCss } from './mushafPalettes'
 
 const rule = (css, name) => css.split('\n').find((line) => line.startsWith(`@font-palette-values ${name} `))
 
@@ -40,6 +40,12 @@ describe('mushafPalettes', () => {
     installMushafPalettes()
     const styles = document.head.querySelectorAll('#mushaf-palettes')
     expect(styles).toHaveLength(1)
-    expect(styles[0].textContent).toBe(mushafPaletteCss())
+    expect(styles[0].textContent).toBe(`${mushafPaletteCss()}\n${tajweedTextCss()}`)
+  })
+
+  it("colours the text Mushafs' tajweed letters by scheme", () => {
+    const css = tajweedTextCss()
+    expect(css).toContain('.mushaf-tajweed-0 { color: #b50000; }')
+    expect(css).toContain("[data-bs-theme='dark'] .mushaf-tajweed-0 { color: #e30000; }")
   })
 })

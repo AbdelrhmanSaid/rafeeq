@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 import { computed, watch } from 'vue'
 import reciters from '@/features/quran/data/reciters.js'
 import readerBackgrounds, { DEFAULT_READER_BACKGROUND } from '@/features/quran/data/readerBackgrounds.js'
-import { DEFAULT_MUSHAF_SCRIPT, OLD_PRINT_SCRIPT, UTHMANI_SCRIPT } from '@/features/quran/data/mushafScripts.js'
+import { DEFAULT_MUSHAF_SCRIPT, OLD_PRINT_SCRIPT } from '@/features/quran/data/mushafScripts.js'
 import { STORAGE_KEYS } from '@/shared/constants/storageKeys'
 import { API } from '@/shared/constants/api'
 import { clampPage, MADINAH_PAGES, OLD_PRINT_PAGES, setPageIndex } from '@/features/quran/lib/mushaf'
@@ -18,8 +18,6 @@ export const useQuranStore = defineStore('quran', () => {
   const readerBackground = useLocalStorage(STORAGE_KEYS.quranReaderBackground, DEFAULT_READER_BACKGROUND)
   const tajweed = useLocalStorage(STORAGE_KEYS.quranTajweed, false)
   const mushafScript = useLocalStorage(STORAGE_KEYS.quranMushafScript, DEFAULT_MUSHAF_SCRIPT)
-  // Only the Madinah page fonts carry tajweed colours.
-  const hasTajweed = computed(() => ![UTHMANI_SCRIPT, OLD_PRINT_SCRIPT].includes(mushafScript.value))
 
   watch(mushafScript, (script) => setPageIndex(script === OLD_PRINT_SCRIPT ? OLD_PRINT_PAGES : MADINAH_PAGES), {
     immediate: true,
@@ -73,7 +71,6 @@ export const useQuranStore = defineStore('quran', () => {
     reciter,
     tajweed,
     mushafScript,
-    hasTajweed,
     surahAudioUrl,
     fetchAyahTimings,
     changeReciter,

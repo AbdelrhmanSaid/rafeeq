@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, useTemp
 import { useOnline } from '@vueuse/core'
 import { IconRefresh } from '@tabler/icons-vue'
 import { loadMushafPage } from '@/features/quran/lib/mushafStorage'
+import { tajweedParts } from '@/features/quran/lib/tajweedText'
 import { installMushafPalettes } from '@/features/quran/lib/mushafPalettes'
 import {
   formatAyahCount,
@@ -118,10 +119,10 @@ const lines = computed(() => {
     if (!line.segments) return line
     return {
       ...line,
-      segments: line.segments.map(([key, glyphs]) => {
+      segments: line.segments.map(([key, glyphs, runs]) => {
         const first = !seen.has(key)
         seen.add(key)
-        return { key, glyphs, first }
+        return { key, glyphs, first, parts: props.tajweed && runs ? tajweedParts(glyphs, runs) : null }
       }),
     }
   })
@@ -348,7 +349,14 @@ onBeforeUnmount(() => {
                 :tabindex="segment.first ? 0 : undefined"
                 :aria-label="segment.first ? ayahLabel(segment.key) : undefined"
                 :aria-hidden="segment.first ? undefined : 'true'"
-                ><span class="ayah__glyphs">{{ segment.glyphs }}</span></span
+                ><span v-if="segment.parts" class="ayah__glyphs"
+                  ><span
+                    v-for="(part, j) in segment.parts"
+                    :key="j"
+                    :class="part.rule === null ? null : `mushaf-tajweed-${part.rule}`"
+                    >{{ part.text }}</span
+                  ></span
+                ><span v-else class="ayah__glyphs">{{ segment.glyphs }}</span></span
               >{{ i < line.segments.length - 1 ? ' ' : '' }}
             </template>
           </div>

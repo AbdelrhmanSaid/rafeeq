@@ -1,4 +1,5 @@
 import { PAGE_COUNT, pageFontFamily } from '@/features/quran/lib/mushaf'
+import tajweedColors from '@/features/quran/data/tajweed.js'
 
 // Inks are Bootstrap's body colours, which a font palette can't read from a custom property.
 const SCHEMES = [
@@ -28,11 +29,20 @@ export function mushafPaletteCss() {
   ]).join('\n')
 }
 
+// The text Mushafs colour their tajweed letters with the page fonts' colours.
+export const tajweedTextCss = () =>
+  tajweedColors
+    .flatMap(({ light, dark }, rule) => [
+      `.mushaf-tajweed-${rule} { color: ${light}; }`,
+      `[data-bs-theme='dark'] .mushaf-tajweed-${rule} { color: ${dark}; }`,
+    ])
+    .join('\n')
+
 // Added at runtime: Lightning CSS drops a font-family list from @font-palette-values when it minifies.
 export function installMushafPalettes() {
   if (document.getElementById(STYLE_ID)) return
   const style = document.createElement('style')
   style.id = STYLE_ID
-  style.textContent = mushafPaletteCss()
+  style.textContent = `${mushafPaletteCss()}\n${tajweedTextCss()}`
   document.head.append(style)
 }
