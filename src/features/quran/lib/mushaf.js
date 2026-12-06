@@ -15,10 +15,8 @@ export const pageFontFamily = (page) => `mushaf-p${page}`
 export const uthmaniPageDataUrl = (page) => `/data/mushaf-uthmani/${page}.json`
 export const UTHMANI_FONT_FAMILY = 'Uthmanic Hafs'
 
-// The Madinah Mushaf's 1405 AH print, in the Complex's V1 page fonts; some of its pages break elsewhere.
+// The Madinah Mushaf's 1405 AH print (the V1 layout) in the same text and font; some of its pages break elsewhere.
 export const oldPrintPageDataUrl = (page) => `/data/mushaf-v1/${page}.json`
-export const oldPrintPageFontUrl = (page) => `/fonts/mushaf/v1/p${page}.woff2`
-export const oldPrintPageFontFamily = (page) => `mushaf-v1-p${page}`
 
 export const isPage = (page) => Number.isInteger(page) && page >= 1 && page <= PAGE_COUNT
 export const clampPage = (page) => Math.min(PAGE_COUNT, Math.max(1, Math.round(Number(page)) || 1))

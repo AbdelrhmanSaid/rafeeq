@@ -4,8 +4,6 @@ import surahs from '@/features/quran/data/surahs.js'
 import {
   MADINAH_PAGES,
   oldPrintPageDataUrl,
-  oldPrintPageFontFamily,
-  oldPrintPageFontUrl,
   PAGE_COUNT,
   pageDataUrl,
   pageFontFamily,
@@ -94,20 +92,20 @@ const fetchFont = (page, signal) => fetchStored(pageFontUrl(page), checkFont, si
 
 const loaded = new Map()
 
-function loadGlyphPage(key, page, { dataUrl, fontUrl, fontFamily, counts }) {
-  if (!loaded.has(key)) {
-    const entry = { page, dropped: false, face: null }
+export function loadPage(page) {
+  if (!loaded.has(page)) {
+    const entry = { dropped: false, face: null }
     entry.promise = (async () => {
-      const [data, font] = await Promise.all([fetchStored(dataUrl, checkLayout), fetchStored(fontUrl, checkFont)])
-      const face = new FontFace(fontFamily, font.value)
+      const [data, font] = await Promise.all([fetchLayout(page), fetchFont(page)])
+      const face = new FontFace(pageFontFamily(page), font.value)
       try {
         await face.load()
       } catch (error) {
         const cache = await openCache()
-        await cache?.delete(fontUrl)
+        await cache?.delete(pageFontUrl(page))
         throw error
       }
-      if (counts && data.saved && font.saved && !packaged) {
+      if (data.saved && font.saved && !packaged) {
         storedPages.add(page)
         recordReadSurahs([page])
       }
@@ -115,45 +113,31 @@ function loadGlyphPage(key, page, { dataUrl, fontUrl, fontFamily, counts }) {
         entry.face = face
         document.fonts.add(face)
       }
-      return { data: data.value, fontFamily }
+      return { data: data.value, fontFamily: pageFontFamily(page) }
     })()
-    entry.promise.catch(() => loaded.get(key) === entry && loaded.delete(key))
-    loaded.set(key, entry)
+    entry.promise.catch(() => loaded.get(page) === entry && loaded.delete(page))
+    loaded.set(page, entry)
   }
-  return loaded.get(key).promise
+  return loaded.get(page).promise
 }
 
-export const loadPage = (page) =>
-  loadGlyphPage(page, page, {
-    dataUrl: pageDataUrl(page),
-    fontUrl: pageFontUrl(page),
-    fontFamily: pageFontFamily(page),
-    counts: true,
-  })
+const textLoaded = new Map()
 
-// Downloads hold the Madinah pages only, so an old print page read offline doesn't count as downloaded.
-export const loadOldPrintPage = (page) =>
-  loadGlyphPage(`old:${page}`, page, {
-    dataUrl: oldPrintPageDataUrl(page),
-    fontUrl: oldPrintPageFontUrl(page),
-    fontFamily: oldPrintPageFontFamily(page),
-    counts: false,
-  })
-
-const uthmaniLoaded = new Map()
-
-// One font draws every Uthmani page, so only the page's layout is fetched.
-export function loadUthmaniPage(page) {
-  if (!uthmaniLoaded.has(page)) {
+// One font draws every page in text, so only the page's layout is fetched.
+function loadTextPage(url, page) {
+  if (!textLoaded.has(url)) {
     const promise = Promise.all([
-      fetchStored(uthmaniPageDataUrl(page), checkLayout),
+      fetchStored(url, checkLayout),
       document.fonts.load(`1em '${UTHMANI_FONT_FAMILY}'`),
     ]).then(([data]) => ({ data: data.value, fontFamily: UTHMANI_FONT_FAMILY }))
-    promise.catch(() => uthmaniLoaded.get(page) === promise && uthmaniLoaded.delete(page))
-    uthmaniLoaded.set(page, promise)
+    promise.catch(() => textLoaded.get(url)?.promise === promise && textLoaded.delete(url))
+    textLoaded.set(url, { page, promise })
   }
-  return uthmaniLoaded.get(page)
+  return textLoaded.get(url).promise
 }
+
+export const loadUthmaniPage = (page) => loadTextPage(uthmaniPageDataUrl(page), page)
+export const loadOldPrintPage = (page) => loadTextPage(oldPrintPageDataUrl(page), page)
 
 const loaders = { [UTHMANI_SCRIPT]: loadUthmaniPage, [OLD_PRINT_SCRIPT]: loadOldPrintPage }
 
@@ -161,14 +145,14 @@ export const loadMushafPage = (script, page) => (loaders[script] ?? loadPage)(pa
 
 // Fonts are about 80 KB each, so only pages near the reader stay registered.
 export function keepPagesNear(page, distance = 4) {
-  for (const [key, entry] of loaded) {
-    if (Math.abs(entry.page - page) <= distance) continue
+  for (const [other, entry] of loaded) {
+    if (Math.abs(other - page) <= distance) continue
     entry.dropped = true
     if (entry.face) document.fonts.delete(entry.face)
-    loaded.delete(key)
+    loaded.delete(other)
   }
-  for (const other of uthmaniLoaded.keys()) {
-    if (Math.abs(other - page) > distance) uthmaniLoaded.delete(other)
+  for (const [url, entry] of textLoaded) {
+    if (Math.abs(entry.page - page) > distance) textLoaded.delete(url)
   }
 }
 

@@ -5,5 +5,5 @@ export const OLD_PRINT_SCRIPT = 'madinah-old'
 export default [
   { value: DEFAULT_MUSHAF_SCRIPT, label: 'مصحف المدينة' },
   { value: UTHMANI_SCRIPT, label: 'المصحف العثماني' },
-  { value: OLD_PRINT_SCRIPT, label: 'مصحف المدينة القديم' },
+  { value: OLD_PRINT_SCRIPT, label: 'مصحف المدينة (عثمان طه)' },
 ]

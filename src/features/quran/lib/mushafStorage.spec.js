@@ -73,6 +73,17 @@ describe('mushafDownloads', () => {
     expect(storage.storedPages.size).toBe(0)
   })
 
+  it('loads an old print page in the same font, apart from the Uthmani page of the same number', async () => {
+    Object.defineProperty(document, 'fonts', { value: { load: async () => [] }, configurable: true })
+
+    await storage.loadMushafPage('uthmani', 593)
+    const page = await storage.loadMushafPage('madinah-old', 593)
+    delete document.fonts
+
+    expect(page.fontFamily).toBe('Uthmanic Hafs')
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/data/mushaf-uthmani/593.json', '/data/mushaf-v1/593.json'])
+  })
+
   it('downloads every page of a surah and records it', async () => {
     await storage.mushafDownloads.download('2')
 
