@@ -90,6 +90,7 @@ const updateSW = isNativeApp
   </div>
 
   <Toaster
+    :class="{ 'is-hidden': chrome.hidden }"
     container-aria-label="الإشعارات"
     :theme="themeStore.mode"
     position="bottom-center"
