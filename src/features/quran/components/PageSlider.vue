@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { IconArrowForwardUp } from '@tabler/icons-vue'
-import { PAGE_COUNT, plainSurahName, readingSurahOfPage } from '@/features/quran/lib/mushaf'
+import { PAGE_COUNT, pageLabel, plainSurahName, readingSurahOfPage } from '@/features/quran/lib/mushaf'
 import { toArabicNumerals } from '@/shared/utils/arabic'
 
 const props = defineProps({
@@ -21,7 +21,6 @@ watch(
 const dragging = computed(() => value.value !== props.page)
 const progress = computed(() => (value.value - 1) / (PAGE_COUNT - 1))
 const surah = computed(() => plainSurahName(readingSurahOfPage(value.value)))
-const valueText = computed(() => `صفحة ${toArabicNumerals(value.value)}، سورة ${surah.value}`)
 </script>
 
 <template>
@@ -42,7 +41,7 @@ const valueText = computed(() => `صفحة ${toArabicNumerals(value.value)}، س
           :max="PAGE_COUNT"
           step="1"
           aria-label="الانتقال إلى صفحة"
-          :aria-valuetext="valueText"
+          :aria-valuetext="pageLabel(value)"
           @change="emit('go', value)"
         />
         <span class="page-slider__thumb" aria-hidden="true">{{ toArabicNumerals(value) }}</span>

@@ -74,7 +74,10 @@ watch(
         </button>
       </div>
 
-      <div class="app-bar__title" :class="{ 'is-visible': showTitle }" :aria-hidden="!showTitle">
+      <button v-if="pageHeader.status" type="button" class="btn btn-flat px-1" @click="pageHeader.status.onClick">
+        <span class="chip" :class="{ 'chip--primary': pageHeader.status.isMain }">{{ pageHeader.status.label }}</span>
+      </button>
+      <div v-else class="app-bar__title" :class="{ 'is-visible': showTitle }" :aria-hidden="!showTitle">
         {{ pageHeader.title }}
       </div>
 

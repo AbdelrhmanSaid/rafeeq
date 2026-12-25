@@ -12,6 +12,7 @@ import { Toaster, toast } from 'vue-sonner'
 import { useThemeStore } from '@/app/stores/theme'
 import { useAppStore } from '@/app/stores/app'
 import { useRadioNotifications } from '@/features/radio/composables/useRadioNotifications'
+import { useWirdNotifications } from '@/features/wird/composables/useWirdNotifications'
 import { registerSW } from 'virtual:pwa-register'
 import { dropOldCaches, hasMushafDownloads } from '@/features/quran/lib/mushafStorage'
 import { isNativeApp } from '@/shared/utils/platform'
@@ -21,6 +22,7 @@ const themeStore = useThemeStore()
 const appStore = useAppStore()
 
 useRadioNotifications()
+useWirdNotifications()
 
 const route = useRoute()
 
@@ -79,7 +81,8 @@ const updateSW = isNativeApp
     <AppBar class="d-lg-none" v-if="!isEmbedRoute && route.name !== 'home'" />
 
     <div class="main-content">
-      <RouterView />
+      <!-- Built again for each azkar category, as a reminder can lead from one straight to another. -->
+      <RouterView :key="route.params.category" />
     </div>
 
     <Footer class="d-none d-lg-block" v-if="!isEmbedRoute && !chrome.overlay" />

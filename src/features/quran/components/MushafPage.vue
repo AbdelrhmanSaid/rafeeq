@@ -24,6 +24,8 @@ const props = defineProps({
   revealKey: { type: String, default: null },
   bookmarks: { type: Map, default: () => new Map() },
   tajweed: { type: Boolean, default: false },
+  note: { type: String, default: '' },
+  finish: { type: Object, default: null },
 })
 
 const emit = defineEmits(['tap', 'select'])
@@ -297,6 +299,7 @@ onBeforeUnmount(() => {
       <!-- Not a <header>: a second banner landmark tells a screen reader nothing. -->
       <div class="mushaf-sheet__meta">
         <span>{{ headerSurah }}</span>
+        <span>{{ note }}</span>
         <span>الجزء {{ toArabicNumerals(data.juz) }}</span>
       </div>
 
@@ -354,7 +357,12 @@ onBeforeUnmount(() => {
         <span ref="probe" class="mushaf-probe" aria-hidden="true">&#xFC20;</span>
       </div>
 
-      <div class="mushaf-sheet__number">{{ toArabicNumerals(page) }}</div>
+      <div class="mushaf-sheet__number">
+        {{ toArabicNumerals(page) }}
+        <button v-if="finish" type="button" class="btn btn-flat mushaf-sheet__finish" @click="finish.onClick">
+          <span class="chip chip--primary">{{ finish.label }}</span>
+        </button>
+      </div>
     </div>
 
     <LoadingState v-else-if="slow && !failed" message="جاري تحميل الصفحة..." />
@@ -493,14 +501,29 @@ onBeforeUnmount(() => {
 }
 
 .mushaf-sheet__meta {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.5rem;
   margin-bottom: 0.25rem;
+
+  > :last-child {
+    text-align: end;
+  }
 }
 
 .mushaf-sheet__number {
+  position: relative;
   margin-top: 0.25rem;
   text-align: center;
+}
+
+// Out of the flow, so the page doesn't move as it comes and goes.
+.mushaf-sheet__finish {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 0;
+  padding: 0;
+  transform: translateY(-50%);
 }
 
 .mushaf-sheet__lines {

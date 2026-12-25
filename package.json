@@ -21,6 +21,7 @@
     "@capacitor/core": "^8.6.3",
     "@capacitor/filesystem": "^8.1.6",
     "@capacitor/geolocation": "^8.2.6",
+    "@capacitor/local-notifications": "^8.3.2",
     "@capacitor/share": "^8.0.3",
     "@capacitor/splash-screen": "^8.0.2",
     "@capawesome/capacitor-live-update": "^8.10.0",

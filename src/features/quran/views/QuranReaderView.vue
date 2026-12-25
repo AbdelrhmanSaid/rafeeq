@@ -14,6 +14,8 @@ import QuranIndexPanel from '@/features/quran/components/QuranIndexPanel.vue'
 import TajweedLegend from '@/features/quran/components/TajweedLegend.vue'
 import PageSlider from '@/features/quran/components/PageSlider.vue'
 import { useQuranStore } from '@/features/quran/store'
+import { useWirdStore } from '@/features/wird/store'
+import { useWirdReading } from '@/features/wird/composables/useWirdReading'
 import { useQuranBookmarks } from '@/features/quran/composables/useQuranBookmarks'
 import { useMushafRecitation } from '@/features/quran/composables/useMushafRecitation'
 import { useReaderBackground } from '@/features/quran/composables/useReaderBackground'
@@ -41,6 +43,8 @@ const route = useRoute()
 const router = useRouter()
 const online = useOnline()
 const quranStore = useQuranStore()
+const wird = useWirdStore()
+const { noteOn, finishOn, statusOn } = useWirdReading(turnTo)
 const { colors: bookmarkColors, setBookmark, removeBookmark } = useQuranBookmarks()
 const recitation = useMushafRecitation()
 const { toggle: toggleChrome } = useImmersiveChrome()
@@ -71,6 +75,7 @@ usePageHeader({
       onClick: () => router.push({ name: 'settings-section', params: { tab: 'quran' } }),
     },
   ],
+  status: () => statusOn(current.value),
 })
 
 const routePage = computed(() => clampPage(route.params.page))
@@ -110,6 +115,7 @@ const returnPage = ref(null)
 function settleOn(page) {
   if (page === returnPage.value) returnPage.value = null
   else if (Math.abs(page - current.value) > 1) returnPage.value = current.value
+  if (page === current.value + 1) wird.turnPage(current.value)
   current.value = page
   prefetchAround(page)
   // Reset now, not after the slots re-render, so a turn that follows at once slides from here.
@@ -130,7 +136,9 @@ function settleTurn() {
 
 function turnTo(page) {
   settleTurn()
-  if (page < 1 || page > PAGE_COUNT || page === current.value) return
+  // Nothing follows the last page, so turning past it is how its reading counts.
+  if (page > PAGE_COUNT) wird.turnPage(PAGE_COUNT)
+  if (page < 1 || page > PAGE_COUNT || page === current.value) return moveTrack(0, true)
   if (Math.abs(page - current.value) !== 1 || reducedMotion.value) return settleOn(page)
   moveTrack((page - current.value) * pageWidth(), true)
   const stop = () => {
@@ -214,7 +222,7 @@ function onPointerUp(event) {
   const width = pageWidth()
   const far = Math.abs(offset) > width / 5 || (Math.abs(vx) > 0.4 && Math.sign(vx) === Math.sign(offset))
   const target = offset > 0 ? current.value + 1 : current.value - 1
-  if (far && target >= 1 && target <= PAGE_COUNT) turnTo(target)
+  if (far) turnTo(target)
   else moveTrack(0, true)
 }
 
@@ -433,6 +441,8 @@ usePageMeta(() => ({
             :reveal-key="page === current ? (flashKey ?? recitation.playingKey.value) : null"
             :bookmarks="bookmarkColors"
             :tajweed="quranStore.tajweed"
+            :note="noteOn(page)"
+            :finish="chrome.hidden ? finishOn(page) : null"
             @tap="onTap"
             @select="onSelect"
           />

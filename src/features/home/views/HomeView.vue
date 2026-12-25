@@ -8,9 +8,12 @@ import PrayerTimes from '@/features/prayers/components/PrayerTimes.vue'
 import RandomAyah from '@/features/quran/components/RandomAyah.vue'
 import SunnahPrayers from '@/features/prayers/components/SunnahPrayers.vue'
 import QuickAzkar from '@/features/azkar/components/QuickAzkar.vue'
+import WirdSummary from '@/features/wird/components/WirdSummary.vue'
 import { useQuranStore } from '@/features/quran/store'
+import { useWirdStore } from '@/features/wird/store'
 
 const quran = useQuranStore()
+const wird = useWirdStore()
 
 const now = useNow({ interval: 60_000 })
 
@@ -41,6 +44,10 @@ const today = computed(() =>
 
     <HomeSection>
       <PrayerTimes :show-weekday="false" />
+    </HomeSection>
+
+    <HomeSection title="وردي" :to="wird.hasPlan ? { name: 'wird' } : null" link-label="التفاصيل">
+      <WirdSummary />
     </HomeSection>
 
     <HomeSection>

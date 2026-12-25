@@ -6,11 +6,12 @@ export const pageHeader = reactive({
   share: false,
   el: null,
   actions: [],
+  status: null,
 })
 
 let nextOwner = 0
 
-export function usePageHeader({ title, share, el, actions }) {
+export function usePageHeader({ title, share, el, actions, status }) {
   const owner = ++nextOwner
   let stop = null
 
@@ -23,6 +24,7 @@ export function usePageHeader({ title, share, el, actions }) {
       pageHeader.el = toValue(el)
       // Raw, so the icon components in it aren't made reactive.
       pageHeader.actions = markRaw(toValue(actions) ?? [])
+      pageHeader.status = toValue(status) ?? null
     })
   })
 
@@ -35,5 +37,6 @@ export function usePageHeader({ title, share, el, actions }) {
     pageHeader.share = false
     pageHeader.el = null
     pageHeader.actions = []
+    pageHeader.status = null
   })
 }

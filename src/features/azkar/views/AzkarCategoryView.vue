@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import { useConfirmDialog, useOnline } from '@vueuse/core'
@@ -20,6 +20,7 @@ import { useAzkarProgress } from '@/features/azkar/composables/useAzkarProgress'
 import { useScreenWakeLock } from '@/shared/composables/useScreenWakeLock'
 import { useReconnectExecute } from '@/shared/composables/useReconnectExecute'
 import { fetchCategory } from '@/features/azkar/api'
+import { useWirdStore } from '@/features/wird/store'
 
 const router = useRouter()
 const { zekrSaveProgress, zekrConfirmOnLeave } = storeToRefs(useAppStore())
@@ -52,6 +53,10 @@ const totalClicked = computed(
   () => category.value?.content?.reduce((sum, _, index) => sum + (counts.value[index] || 0), 0) || 0,
 )
 const progress = computed(() => (totalRepeats.value > 0 ? (totalClicked.value / totalRepeats.value) * 100 : 0))
+
+const wird = useWirdStore()
+// On a count, not on the progress, which also moves as the saved counts load.
+watch(counts, () => progress.value >= 100 && wird.complete(slug.value), { deep: true })
 
 const hasUnfinishedProgress = () => progress.value > 0 && progress.value < 100
 

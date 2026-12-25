@@ -258,6 +258,11 @@ body {
   color: color-mix(in srgb, var(--bs-primary) 35%, #fff);
 }
 
+.chip.chip--primary {
+  background: var(--bs-primary);
+  color: var(--app-on-primary);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

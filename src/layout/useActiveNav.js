@@ -4,7 +4,7 @@ const NAV_GROUPS = {
   quran: ['quran', 'quran-page'],
   azkar: ['azkar', 'azkar-category'],
   radio: ['radio', 'radio-station'],
-  more: ['more', 'qibla', 'zakat', 'sebha', 'settings', 'settings-section', 'privacy'],
+  more: ['more', 'wird', 'wird-dhikr', 'qibla', 'zakat', 'sebha', 'settings', 'settings-section', 'privacy'],
 }
 
 export function isNavGroupActive(group, routeName) {
