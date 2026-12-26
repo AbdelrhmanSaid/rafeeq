@@ -7,6 +7,7 @@ import {
   IconCoins,
   IconAbacus,
   IconLayoutGrid,
+  IconListCheck,
 } from '@tabler/icons-vue'
 import { useQuranStore } from '@/features/quran/store'
 
@@ -41,6 +42,12 @@ export const navigation = [
     label: 'المزيد',
     icon: IconLayoutGrid,
     menus: ['primary'],
+  },
+  {
+    name: 'wird',
+    label: 'وردي',
+    icon: IconListCheck,
+    menus: ['more'],
   },
   {
     name: 'qibla',

@@ -54,6 +54,9 @@ const destinations = navigation.filter((item) => item.menus.includes('primary'))
       </nav>
 
       <div v-if="pageHeader.actions.length" class="top-nav__actions">
+        <button v-if="pageHeader.status" type="button" class="btn btn-flat px-1" @click="pageHeader.status.onClick">
+          <span class="chip" :class="{ 'chip--primary': pageHeader.status.isMain }">{{ pageHeader.status.label }}</span>
+        </button>
         <button
           v-for="action in pageHeader.actions"
           :key="action.label"

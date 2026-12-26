@@ -74,6 +74,8 @@ export const surahName = (surah) => removeSurahPrefix(normalizeQuranicText(surah
 
 export const plainSurahName = (surah) => surahName(surah).replace(/[\u064b-\u065f\u0670\u06d6-\u06ed]/g, '')
 
+export const pageLabel = (page) => `صفحة ${toArabicNumerals(page)}، سورة ${plainSurahName(readingSurahOfPage(page))}`
+
 export function surahPages(surah) {
   const first = pageOfAyah(surah, 1)
   const last = pageOfAyah(surah, surahs[surah - 1].numberOfAyahs)

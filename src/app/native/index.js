@@ -3,6 +3,7 @@ import { Capacitor, registerPlugin, SystemBars, SystemBarsStyle, SystemBarType }
 import { SplashScreen } from '@capacitor/splash-screen'
 import { toRgbValue } from '@/shared/utils/css'
 import { startLiveUpdates } from '@/app/native/liveUpdate'
+import { startWirdReminders } from '@/features/wird/lib/reminders'
 
 const APP_LINK_HOST = 'rafeeq.me'
 
@@ -37,6 +38,8 @@ export async function startNativeApp(router) {
   const launch = await App.getLaunchUrl().catch(() => null)
   const path = launch && pathOf(launch.url)
   if (path) await router.replace(path).catch(() => {})
+
+  startWirdReminders(router)
 }
 
 export function onAppMounted() {

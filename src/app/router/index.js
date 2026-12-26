@@ -117,6 +117,28 @@ const router = createRouter({
     },
 
     {
+      noEmbed: true,
+      path: '/wird',
+      name: 'wird',
+      component: () => import('@/features/wird/views/WirdView.vue'),
+      meta: {
+        parent: 'more',
+        title: 'وردي',
+        description: 'ورد يومي من القرآن والأذكار بالمقدار الذي يناسبك، مع متابعة المداومة وتقدم الختمة.',
+        keywords: ['ورد يومي', 'ورد القرآن', 'ختمة', 'أذكار', 'متابعة'],
+      },
+    },
+
+    {
+      noEmbed: true,
+      path: '/wird/:id',
+      name: 'wird-dhikr',
+      component: () => import('@/features/wird/views/WirdDhikrView.vue'),
+      props: true,
+      meta: { parent: 'wird', title: 'وردي' },
+    },
+
+    {
       path: '/qibla',
       name: 'qibla',
       component: () => import('@/features/qibla/views/QiblaView.vue'),

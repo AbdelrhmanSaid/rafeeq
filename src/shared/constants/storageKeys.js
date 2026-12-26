@@ -35,4 +35,10 @@ export const STORAGE_KEYS = {
   radioFavorites: 'radioFavorites',
 
   sebhaCount: 'sebha-count',
+
+  wirdTargets: 'wird-targets',
+  wirdPagesRead: 'wird-pages-read',
+  wirdLog: 'wird-log',
+  wirdReminders: 'wird-reminders',
+  wirdItems: 'wird-items',
 }

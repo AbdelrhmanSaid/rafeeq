@@ -4,6 +4,7 @@ export const SETTINGS_SECTION_LABELS = {
   prayer: 'مواقيت الصلاة',
   quran: 'القرآن',
   azkar: 'الأذكار',
+  wird: 'الورد',
   app: 'التطبيق',
   downloads: 'التنزيلات',
 }

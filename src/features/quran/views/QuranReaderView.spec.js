@@ -4,6 +4,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import { ref } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import QuranReaderView from '@/features/quran/views/QuranReaderView.vue'
+import { useWirdStore } from '@/features/wird/store'
+import { chrome } from '@/layout/chrome'
+import { pageHeader } from '@/layout/pageHeader'
 
 vi.mock('@/features/quran/lib/mushafStorage', () => ({
   loadPage: vi.fn(() => new Promise(() => {})),
@@ -21,7 +24,7 @@ vi.mock('@/features/quran/composables/useMushafRecitation', () => ({
 }))
 
 const stubs = {
-  MushafPage: { props: ['page'], template: '<div class="page-stub">{{ page }}</div>' },
+  MushafPage: { props: ['page', 'finish'], template: '<div class="page-stub">{{ page }}</div>' },
   QuranPlayerPill: true,
   AyahActionSheet: true,
   TafseerSheet: true,
@@ -57,6 +60,7 @@ describe('QuranReaderView', () => {
   afterEach(() => {
     wrapper?.unmount()
     vi.useRealTimers()
+    localStorage.clear()
   })
 
   it('turns a page for every arrow press, however quick', async () => {
@@ -129,5 +133,53 @@ describe('QuranReaderView', () => {
     expect(wrapper.element.tagName).toBe('MAIN')
     expect(wrapper.find('h1').text()).toContain('الكهف')
     expect(wrapper.find('h1').text()).toContain('٢٩٣')
+  })
+
+  it('counts a page of the wird once it is turned, but not a jump or a page turned elsewhere', async () => {
+    let router
+    ;({ wrapper, router } = await open('/quran/page/100'))
+    const wird = useWirdStore()
+    wird.setTarget('quran', 5)
+    wird.page = 100
+
+    press('ArrowLeft')
+    vi.advanceTimersByTime(400)
+    await flushPromises()
+    expect(wird.items[0].progress).toBe(1)
+
+    await router.push('/quran/page/300')
+    await flushPromises()
+    press('ArrowLeft')
+    vi.advanceTimersByTime(400)
+    await flushPromises()
+    expect(wird.items[0].progress).toBe(1)
+  })
+
+  it('completes the khatma when the last page is turned past', async () => {
+    ;({ wrapper } = await open('/quran/page/604'))
+    const wird = useWirdStore()
+    wird.setTarget('quran', 5)
+    wird.page = 604
+
+    press('ArrowLeft')
+    press('ArrowLeft')
+    await flushPromises()
+    expect(wird.khatmas).toBe(1)
+    expect(wird.items[0].progress).toBe(1)
+  })
+
+  it('offers to finish the wird on its last page, on the page itself while the bars are hidden', async () => {
+    ;({ wrapper } = await open('/quran/page/100'))
+    const wird = useWirdStore()
+    wird.setTarget('quran', 1)
+    wird.page = 100
+    await flushPromises()
+    const finishOnPage = () => wrapper.findAllComponents(stubs.MushafPage)[1].props('finish')
+    expect(pageHeader.status.label).toBe('إتمام ورد القرآن')
+    expect(finishOnPage()).toBe(null)
+
+    chrome.hidden = true
+    await flushPromises()
+    expect(finishOnPage().label).toBe('إتمام ورد القرآن')
   })
 })

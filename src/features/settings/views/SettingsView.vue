@@ -9,6 +9,7 @@ import {
   IconSparkles,
   IconDeviceMobile,
   IconCloudDownload,
+  IconListCheck,
 } from '@tabler/icons-vue'
 
 import Page from '@/layout/Page.vue'
@@ -29,6 +30,7 @@ import SettingsZekrMoveNext from '@/features/settings/components/SettingsZekrMov
 import SettingsZekrProgress from '@/features/settings/components/SettingsZekrProgress.vue'
 import SettingsZekrLeaveConfirmation from '@/features/settings/components/SettingsZekrLeaveConfirmation.vue'
 import SettingsZekrVibration from '@/features/settings/components/SettingsZekrVibration.vue'
+import SettingsWird from '@/features/settings/components/SettingsWird.vue'
 import { isNativeApp } from '@/shared/utils/platform'
 
 const tabs = [
@@ -55,6 +57,13 @@ const tabs = [
     label: SETTINGS_SECTION_LABELS.azkar,
     icon: IconSparkles,
     sections: [SettingsZekrMoveNext, SettingsZekrProgress, SettingsZekrLeaveConfirmation, SettingsZekrVibration],
+  },
+  {
+    id: 'wird',
+    label: SETTINGS_SECTION_LABELS.wird,
+    icon: IconListCheck,
+    sections: [SettingsWird],
+    ungrouped: true,
   },
   {
     id: 'app',
