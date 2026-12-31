@@ -2,6 +2,9 @@
   "appId": "me.rafeeq.twa",
   "appName": "رفيق",
   "webDir": "dist-app",
+  "android": {
+    "allowMixedContent": true
+  },
   "plugins": {
     "SystemBars": {
       "insetsHandling": "native",
