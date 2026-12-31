@@ -10,7 +10,7 @@ const CACHE_NAME = 'mushaf-v4'
 // and mushaf-v3 a page 506 font that draws part of a word in the tajweed outline colour.
 const OLD_CACHES = ['mushaf-v1', 'mushaf-v2', 'mushaf-v3']
 
-// The Android app packs every page, so nothing is downloaded or cached there.
+// The apps pack every page, so nothing is downloaded or cached there.
 const packaged = isNativeApp
 
 const hasCacheStorage = () => !packaged && typeof caches !== 'undefined'

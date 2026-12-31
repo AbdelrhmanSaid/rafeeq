@@ -1,4 +1,4 @@
-// Zips dist-app, minus the Mushaf fonts the APK has, into dist/app-update/ with latest.json: the app's live update.
+// Zips dist-app, minus the Mushaf fonts the apps have, into dist/app-update/ with latest.json: the app's live update.
 import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
@@ -7,10 +7,12 @@ import { buildInfo } from './build-info.js'
 
 // Raise to a Play release's versionCode when web code starts to need native code that release added.
 const MIN_NATIVE_VERSION = 13
+// The same for iOS: an App Store release's build number (CURRENT_PROJECT_VERSION).
+const MIN_IOS_VERSION = 1
 
 const SOURCE = 'dist-app'
 const TARGET = join('dist', 'app-update')
-// Packed in the APK and served from there by MainActivity.
+// Packed in the apps and served from there by MainActivity and MainViewController.
 const EXCLUDED = ['fonts/mushaf/']
 
 function files(dir) {
@@ -38,6 +40,7 @@ const latest = {
   url: `${id}.zip`,
   checksum: createHash('sha256').update(zip).digest('hex'),
   minNativeVersion: MIN_NATIVE_VERSION,
+  minIosVersion: MIN_IOS_VERSION,
 }
 
 rmSync(TARGET, { recursive: true, force: true })

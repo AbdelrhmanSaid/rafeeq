@@ -1,5 +1,5 @@
 import { LiveUpdate } from '@capawesome/capacitor-live-update'
-import { appBuild, PUBLIC_ORIGIN } from '@/shared/utils/platform'
+import { appBuild, isIosApp, PUBLIC_ORIGIN } from '@/shared/utils/platform'
 
 // Published by every web deploy; bundle URLs in it are relative to it.
 const LATEST_URL = `${PUBLIC_ORIGIN}/app-update/latest.json`
@@ -22,10 +22,10 @@ function block(bundleId) {
 }
 
 // The published bundle, if this app should take it: a later build, not blocked, and one this native shell can run.
-export function pickUpdate(latest, { running, nativeVersion, blocked = [] }) {
+export function pickUpdate(latest, { running, nativeVersion, ios = false, blocked = [] }) {
   if (!latest || typeof latest.bundleId !== 'string' || typeof latest.url !== 'string') return null
   if (typeof latest.checksum !== 'string' || !Number.isFinite(latest.version)) return null
-  if (!(nativeVersion >= (latest.minNativeVersion ?? 0))) return null
+  if (!(nativeVersion >= (ios ? latest.minIosVersion : (latest.minNativeVersion ?? 0)))) return null
   if (latest.version <= running.version || blocked.includes(latest.bundleId)) return null
   return latest
 }
@@ -35,13 +35,18 @@ async function fetchLatest() {
   return response.ok ? response.json() : null
 }
 
-// Confirms this bundle started (else the plugin rolls back to the APK's after 10 s), then fetches a newer one.
+// Confirms this bundle started (else the plugin rolls back to the packaged one after 10 s), then fetches a newer one.
 export async function startLiveUpdates() {
   const { rollback, previousBundleId } = await LiveUpdate.ready()
   if (rollback && previousBundleId) block(previousBundleId)
 
   const [latest, { versionCode }] = await Promise.all([fetchLatest(), LiveUpdate.getVersionCode()])
-  const update = pickUpdate(latest, { running: appBuild, nativeVersion: Number(versionCode), blocked: readBlocked() })
+  const update = pickUpdate(latest, {
+    running: appBuild,
+    nativeVersion: Number(versionCode),
+    ios: isIosApp,
+    blocked: readBlocked(),
+  })
   if (!update) return
 
   const { bundleId: next } = await LiveUpdate.getNextBundle()

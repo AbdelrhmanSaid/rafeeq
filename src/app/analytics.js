@@ -15,7 +15,7 @@ const loadTracker = () => {
     window.gtag('js', new Date())
     window.gtag('config', measurementId, {
       send_page_view: false,
-      // The app's pages are served from https://localhost, so they're reported under the site's address.
+      // The app's pages are served from localhost, so they're reported under the site's address.
       ...(isNativeApp && { page_location: pageUrl() }),
     })
 

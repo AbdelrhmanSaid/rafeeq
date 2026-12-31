@@ -70,7 +70,7 @@ function dropWebOnlyFiles(outDir) {
   }
 }
 
-// `--mode native` builds the Android app's web layer into dist-app: no service worker, no install prompt.
+// `--mode native` builds the Android and iOS apps' web layer into dist-app: no service worker, no install prompt.
 export default defineConfig(({ mode }) => {
   const native = mode === 'native'
   const outDir = native ? 'dist-app' : 'dist'

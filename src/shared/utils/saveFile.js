@@ -1,4 +1,4 @@
-// The Android WebView can't download files, so the app saves images to the gallery and shares other files instead.
+// The apps' WebViews can't download files, so the app saves images to the gallery and shares other files instead.
 
 function download(href, fileName) {
   const link = document.createElement('a')
@@ -9,7 +9,7 @@ function download(href, fileName) {
   link.remove()
 }
 
-// MainActivity's GalleryPlugin: Pictures/Rafeeq, through MediaStore.
+// GalleryPlugin in each app: Pictures/Rafeeq on Android, Photos on iOS.
 let gallery = null
 
 export async function saveImage(dataUrl, fileName) {

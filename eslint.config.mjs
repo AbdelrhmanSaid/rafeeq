@@ -10,6 +10,6 @@ export default defineConfig([
     },
   },
   {
-    ignores: ['node_modules', 'dist', 'dist-app', 'dev-dist', 'coverage', 'android'],
+    ignores: ['node_modules', 'dist', 'dist-app', 'dev-dist', 'coverage', 'android', 'ios'],
   },
 ])

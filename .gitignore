@@ -29,5 +29,5 @@ coverage
 
 *.tsbuildinfo
 
-# Android app web layer (vite build --mode native)
+# Android and iOS apps' web layer (vite build --mode native)
 dist-app

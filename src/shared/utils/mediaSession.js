@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { isIosApp } from '@/shared/utils/platform'
 
 const ARTWORK = [
   { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -12,8 +13,9 @@ function session() {
   return typeof navigator !== 'undefined' && 'mediaSession' in navigator ? navigator.mediaSession : null
 }
 
-// In the app a native media session keeps audio playing in the background and shows the lock-screen controls.
-const nativeSession = import.meta.env.MODE === 'native' ? import('@capgo/capacitor-media-session') : null
+// On Android a native media session keeps audio playing in the background and shows the lock-screen controls. iOS's
+// WebView has its own, and there the plugin never calls the handlers.
+const nativeSession = import.meta.env.MODE === 'native' && !isIosApp ? import('@capgo/capacitor-media-session') : null
 
 // The native side can't reach the app's own https://localhost files, so the artwork goes over as a data URL.
 let nativeArtwork = null
