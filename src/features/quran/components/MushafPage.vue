@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, useTemp
 import { useOnline } from '@vueuse/core'
 import { IconRefresh } from '@tabler/icons-vue'
 import { loadPage } from '@/features/quran/lib/mushafStorage'
+import { measureInk } from '@/features/quran/lib/measureInk'
 import { installMushafPalettes } from '@/features/quran/lib/mushafPalettes'
 import {
   formatAyahCount,
@@ -180,7 +181,7 @@ async function centreBannerLabels(surahIds) {
     const { place, ayahs } = surahInfo(id)
     context.font = titleFont
     context.direction = 'ltr'
-    const title = inkOffset(context.measureText(surahNumber(id)), context.measureText('surah'))
+    const title = inkOffset(measureInk(context, surahNumber(id)), measureInk(context, 'surah'))
     context.font = medallionFont
     context.direction = 'rtl'
     bannerStyles.set(id, {
