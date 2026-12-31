@@ -6,8 +6,10 @@ export const LOCATION_ERRORS = {
 
 // The plugin's errors, as the codes GeolocationPositionError uses: 1 denied, 2 unavailable, 3 timed out.
 const NATIVE_ERROR_CODES = {
+  'OS-PLUG-GLOC-0002': 2,
   'OS-PLUG-GLOC-0003': 1,
   'OS-PLUG-GLOC-0007': 2,
+  'OS-PLUG-GLOC-0008': 1,
   'OS-PLUG-GLOC-0009': 2,
   'OS-PLUG-GLOC-0017': 2,
   'OS-PLUG-GLOC-0010': 3,
