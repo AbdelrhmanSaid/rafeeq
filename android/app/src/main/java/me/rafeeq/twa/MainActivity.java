@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
+import androidx.activity.EdgeToEdge;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
@@ -20,6 +21,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(GalleryPlugin.class);
         registerPlugin(StatusBarMotionPlugin.class);
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
         bridge.setWebViewClient(new PackagedFontsWebViewClient(bridge));
         StatusBarMotionPlugin.keepStatusBarInset(bridge.getWebView());
     }

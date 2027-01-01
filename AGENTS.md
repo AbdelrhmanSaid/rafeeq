@@ -53,7 +53,7 @@ Stack: Vue 3, Vite, Pinia, Vue Router, Bootstrap 5, Sass, Tabler icons and Vites
 - The app's web layer is the same code built with `--mode native` into `dist-app`: no service worker and no downloads section. Branch on `isNativeApp` from `src/shared/utils/platform.js`.
 - Where a Capacitor plugin is imported, check `import.meta.env.MODE === 'native'` inline, so the web build leaves the plugin out.
 - Native startup code goes in `src/app/native`.
-- To build the app, run `bun run build:app` (builds `dist-app` and copies it into `android/`), then `cd android && ./gradlew assembleDebug`. It needs JDK 21 and Android SDK 36.
+- To build the app, run `bun run build:app` (builds `dist-app` and copies it into `android/`), then `cd android && ./gradlew assembleDebug`. It needs JDK 21 and Android SDK 37.
 - `bun run build` makes the web build in `dist` and the app's live update in `dist/app-update` (`scripts/build-app-update.js`).
 - Web changes reach the app as a live update with each web deploy. Only native changes need a Play release, through the manual `Google Play internal testing` workflow.
 - For a Play release, raise `versionCode` in `android/app/build.gradle`.

@@ -29,10 +29,10 @@ jobs:
           # The web build's id comes from the commit, which live updates compare against.
           fetch-depth: 1
 
-      # The Capacitor CLI needs Node 22 or later.
+      # The Capacitor CLI needs Node 24 or later.
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: '22'
+          node-version: '24'
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
 
@@ -46,7 +46,7 @@ jobs:
       - name: Install Android SDK packages
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
-          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
+          packages: 'platform-tools platforms;android-37.0 build-tools;36.0.0'
           log-accepted-android-sdk-licenses: false
 
       - name: Install dependencies

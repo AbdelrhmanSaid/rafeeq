@@ -11,7 +11,8 @@
       "initialViewportFitValueHint": "cover"
     },
     "SplashScreen": {
-      "launchAutoHide": false
+      "launchAutoHide": false,
+      "launchFadeOutDuration": 200
     },
     "LiveUpdate": {
       "readyTimeout": 10000,

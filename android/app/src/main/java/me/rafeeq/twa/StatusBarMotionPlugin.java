@@ -180,7 +180,6 @@ public class StatusBarMotionPlugin extends Plugin {
      * side. WebViews before 140 don't get the insets (Capacitor pads the window), so they're left alone.
      */
     static void keepStatusBarInset(View webView) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         PackageInfo info = WebView.getCurrentWebViewPackage();
         int major = 0;
         try {
