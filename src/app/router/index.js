@@ -178,6 +178,18 @@ const router = createRouter({
     },
 
     {
+      path: '/sources',
+      name: 'sources',
+      component: () => import('@/app/views/SourcesView.vue'),
+      meta: {
+        parent: 'more',
+        title: 'المصادر',
+        description: 'مصادر المصحف والتلاوات والتفاسير والأذكار والخطوط المستخدمة في تطبيق رفيق.',
+        keywords: ['مصادر', 'المصحف', 'أذكار', 'خطوط'],
+      },
+    },
+
+    {
       path: '/privacy',
       name: 'privacy',
       component: () => import('@/app/views/PrivacyPolicyView.vue'),
