@@ -1,0 +1,97 @@
+name: TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Upload the signed build to TestFlight
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/master'
+    runs-on: macos-26
+    timeout-minutes: 45
+    environment: app-store
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          # The web build's id comes from the commit, which live updates compare against.
+          fetch-depth: 1
+
+      # The Capacitor CLI needs Node 22 or later.
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build the app's web layer and copy it into the iOS project
+        run: bun run build:ios
+
+      # Unsigned: signing here would need a development certificate and a registered device. The export signs it.
+      - name: Archive the app
+        run: |
+          xcodebuild archive \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/rafeeq.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Sign the app, and upload it to TestFlight when publishing
+        shell: bash
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          umask 077
+          key_file="$RUNNER_TEMP/app-store-connect.p8"
+          trap 'rm -f "$key_file"' EXIT
+          : "${APP_STORE_CONNECT_KEY_ID:?Missing App Store Connect key id}"
+          : "${APP_STORE_CONNECT_ISSUER_ID:?Missing App Store Connect issuer id}"
+          : "${APP_STORE_CONNECT_PRIVATE_KEY:?Missing App Store Connect private key}"
+          : "${APPLE_TEAM_ID:?Missing Apple team id}"
+          printf '%s\n' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$key_file"
+          unset APP_STORE_CONNECT_PRIVATE_KEY
+
+          options="$RUNNER_TEMP/export-options.plist"
+          plutil -create xml1 "$options"
+          plutil -insert method -string app-store-connect "$options"
+          plutil -insert signingStyle -string automatic "$options"
+          plutil -insert teamID -string "$APPLE_TEAM_ID" "$options"
+          # Live updates compare the build number with MIN_IOS_VERSION, so it stays the one in the project.
+          plutil -insert manageAppVersionAndBuildNumber -bool NO "$options"
+
+          export_app() {
+            plutil -replace destination -string "$1" "$options"
+            xcodebuild -exportArchive \
+              -archivePath "$RUNNER_TEMP/rafeeq.xcarchive" \
+              -exportPath "$RUNNER_TEMP/$1" \
+              -exportOptionsPlist "$options" \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath "$key_file" \
+              -authenticationKeyID "$APP_STORE_CONNECT_KEY_ID" \
+              -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID"
+          }
+
+          export_app export
+          ls "$RUNNER_TEMP"/export/*.ipa
+          if [ "$PUBLISH" = true ]; then export_app upload; fi
