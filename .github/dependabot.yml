@@ -8,3 +8,7 @@ updates:
       dependencies:
         patterns:
           - "*"
+    ignore:
+      # Bootstrap 5 doesn't compile with Sass 2.
+      - dependency-name: 'sass'
+        update-types: ['version-update:semver-major']
