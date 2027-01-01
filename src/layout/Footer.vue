@@ -2,6 +2,7 @@
 import Logo from '@/shared/ui/Logo.vue'
 import { DONATE_URL, GITHUB_URL, TELEGRAM_URL, supportLinks as support } from '@/layout/links'
 import { IconBrandGithub, IconBrandTelegram, IconHeart } from '@tabler/icons-vue'
+import { isIosApp } from '@/shared/utils/platform'
 
 const resources = [
   {
@@ -41,7 +42,13 @@ const resources = [
             >
               <IconBrandTelegram size="1.2rem" />
             </a>
-            <a :href="DONATE_URL" target="_blank" class="btn btn-soft btn-icon rounded-circle" aria-label="دعم المطور">
+            <a
+              v-if="!isIosApp"
+              :href="DONATE_URL"
+              target="_blank"
+              class="btn btn-soft btn-icon rounded-circle"
+              aria-label="دعم المطور"
+            >
               <IconHeart size="1.2rem" />
             </a>
           </div>
