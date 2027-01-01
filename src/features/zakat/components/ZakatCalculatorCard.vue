@@ -45,13 +45,13 @@ defineProps({
   border-radius: var(--bs-border-radius-lg);
   box-shadow: var(--app-shadow-card);
   background:
-    radial-gradient(28rem 14rem at 100% 0, rgba(255, 255, 255, 0.18), transparent 70%),
+    radial-gradient(28rem 14rem at 0% 0, rgba(255, 255, 255, 0.18), transparent 70%),
     linear-gradient(135deg, var(--bs-primary), color-mix(in srgb, var(--bs-primary) 72%, #000));
   color: var(--app-on-primary);
 
   @supports (color: rgb(from red r g b)) {
     background:
-      radial-gradient(28rem 14rem at 100% 0, rgba(255, 255, 255, 0.18), transparent 70%),
+      radial-gradient(28rem 14rem at 0% 0, rgba(255, 255, 255, 0.18), transparent 70%),
       linear-gradient(
         135deg,
         var(--bs-primary),
@@ -70,7 +70,7 @@ defineProps({
     opacity: 0.08;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1'%3E%3Cpath d='M28 4l6.5 17.5L52 28l-17.5 6.5L28 52l-6.5-17.5L4 28l17.5-6.5z'/%3E%3Cpath d='M28 12l4 12 12 4-12 4-4 12-4-12-12-4 12-4z'/%3E%3Ccircle cx='28' cy='28' r='3'/%3E%3C/g%3E%3C/svg%3E");
     background-size: 56px 56px;
-    mask-image: linear-gradient(200deg, #000 20%, transparent 85%);
+    mask-image: linear-gradient(160deg, #000 20%, transparent 85%);
     pointer-events: none;
   }
 

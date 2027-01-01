@@ -22,7 +22,7 @@ function rtlcssWithExclude(options) {
       const file = result.opts.from ?? ''
       if (rtlcssExcludePatterns.some((pattern) => pattern.test(file))) return {}
 
-      return rtlcss(options)
+      return rtlcss(options).prepare(result)
     },
   }
 }
