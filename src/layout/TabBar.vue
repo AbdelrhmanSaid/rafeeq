@@ -20,6 +20,7 @@ const tabs = navigation.filter((item) => item.menus.includes('primary'))
         :key="item.name"
         :to="item.to?.() ?? { name: item.name }"
         class="tab-item"
+        draggable="false"
         :class="{ 'is-active': isActive(item.name) }"
         :aria-current="isActive(item.name) ? 'page' : undefined"
       >
