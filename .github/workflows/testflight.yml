@@ -18,7 +18,7 @@ concurrency:
 jobs:
   release:
     if: github.ref == 'refs/heads/master'
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     environment: app-store
 
