@@ -2,7 +2,7 @@
 import Page from '@/layout/Page.vue'
 import Heading from '@/shared/ui/Heading.vue'
 // Written out, since a dashed date in Arabic numerals reads in the wrong order.
-const lastUpdated = new Intl.DateTimeFormat('ar-EG', { dateStyle: 'long' }).format(new Date(2026, 11, 2))
+const lastUpdated = new Intl.DateTimeFormat('ar-EG', { dateStyle: 'long' }).format(new Date(2027, 0, 1))
 </script>
 
 <template>
@@ -34,6 +34,11 @@ const lastUpdated = new Intl.DateTimeFormat('ar-EG', { dateStyle: 'long' }).form
             نخزن بعض التفضيلات مثل وضع الواجهة (فاتح/داكن) باستخدام
             <bdi dir="ltr" class="policy__term">localStorage</bdi> على جهازك فقط.
           </li>
+          <li>
+            <strong>بيانات الاستخدام:</strong>
+            نستخدم <bdi dir="ltr">Google Analytics</bdi> لمعرفة الصفحات التي تُفتح وعدد المستخدمين. يجمع لذلك معرّفًا
+            عشوائيًا لجهازك وموقعًا تقريبيًا مستنتجًا من عنوان الإنترنت <bdi dir="ltr">(IP)</bdi>، ولا يصله موقعك الجغرافي.
+          </li>
         </ul>
       </section>
 
@@ -59,6 +64,11 @@ const lastUpdated = new Intl.DateTimeFormat('ar-EG', { dateStyle: 'long' }).form
             يستخدم التطبيق مصادر عامة مثل
             <a href="https://api.mp3quran.net/radios/radio_arabic.json" target="_blank" rel="noopener">MP3Quran</a>
             لجلب بيانات محطات الإذاعة.
+          </li>
+          <li>
+            <strong>التحليلات:</strong>
+            يُعالج <bdi dir="ltr">Google Analytics</bdi> بيانات الاستخدام وفق
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">سياسة الخصوصية من Google</a>.
           </li>
         </ul>
       </section>
