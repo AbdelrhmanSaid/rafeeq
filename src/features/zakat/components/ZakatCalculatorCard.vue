@@ -85,6 +85,7 @@ defineProps({
 }
 
 .zakat-hero__value {
+  justify-self: start;
   font-size: 2rem;
   font-weight: 700;
   line-height: 1.3;
