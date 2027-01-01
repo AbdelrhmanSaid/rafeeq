@@ -393,8 +393,8 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   // The reader covers the screen, so the page clears the bars and the camera cutout on every side.
-  // Only a sliver above and below: the bars overlay the page and hide on a tap.
-  padding-top: calc(env(safe-area-inset-top, 0px) + 0.25rem);
+  // The bars overlay the page and hide on a tap; only the first line is kept clear, below the top bar.
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--appbar-height) - 1.5rem);
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.25rem + var(--player-room));
   // Both sides take the larger inset, so the page stays centred on the screen.
   --side-inset: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
@@ -418,7 +418,7 @@ onBeforeUnmount(() => {
   --line-width: 17.2em;
   // The page's padding takes the safe-area insets too.
   --page-room: calc(
-    100cqh - 84px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--player-room)
+    100cqh - 5.25rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--player-room)
   );
   --surah-pitch: 2.65em;
   // Banner rows (2.15em frame) are reserved before spacing the other lines.
@@ -447,7 +447,7 @@ onBeforeUnmount(() => {
 
   .mushaf-sheet {
     --page-room: calc(
-      100vh - 84px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--player-room)
+      100vh - 5.25rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--player-room)
     );
   }
 }
