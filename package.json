@@ -34,7 +34,7 @@
     "@vueuse/router": "^15.1.0",
     "adhan": "^4.4.6",
     "bootstrap": "^5.3.9",
-    "geographiclib-geodesic": "2.2.0",
+    "geographiclib-geodesic": "2.3.0",
     "geomagnetism": "0.2.0",
     "html2canvas-pro": "^2.8.1",
     "idb-keyval": "^6.3.0",
